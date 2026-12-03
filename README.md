@@ -6,12 +6,10 @@ in Swagger, and the frontend requires no build step. Source files use UTF-8.
 
 ## Live Application
 
-*Pending final cloud account deployment (do not hardcode unverified URLs). Replace with the actual URLs once deployed to Neon, Render, and Vercel:*
-
-- **Frontend (Vercel):** *Pending Vercel deployment*
-- **Backend (Render):** *Pending Render deployment*
-- **API Documentation (Swagger):** *Pending Render deployment (`/docs`)*
-- **Health Check:** *Pending Render deployment (`/health`)*
+- **Frontend (Vercel):** https://birge-xi.vercel.app
+- **Backend (Render):** https://birge-backend-2qp5.onrender.com
+- **API Documentation (Swagger):** https://birge-backend-2qp5.onrender.com/docs
+- **Health Check:** https://birge-backend-2qp5.onrender.com/health
 
 ## Production Architecture (Vercel + Render + Neon)
 

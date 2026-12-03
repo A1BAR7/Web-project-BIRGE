@@ -50,7 +50,7 @@ def serve_lost_image(filename: str, db: DatabaseSession):
     return Response(
         content=data,
         media_type=media_type,
-        headers={'Cache-Control': 'public, max-age=31536000, immutable'},
+        headers={'Cache-Control': 'no-store'},
     )
 
 
