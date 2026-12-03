@@ -4,7 +4,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     BigInteger, Boolean, CheckConstraint, DateTime, Float, ForeignKey, Identity,
-    Index, Integer, String, Text, false, func, text, true,
+    Index, Integer, LargeBinary, String, Text, false, func, text, true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -41,6 +41,8 @@ class LostItemImage(Base):
     id: Mapped[str] = mapped_column(String(32), unique=True)
     item_id: Mapped[int] = mapped_column(ForeignKey('lost_items.id', ondelete='CASCADE'), index=True)
     url: Mapped[str] = mapped_column(String(100))
+    content_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    data: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
     item: Mapped[LostItem] = relationship(back_populates='images')
 
 

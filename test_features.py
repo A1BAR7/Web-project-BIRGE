@@ -53,15 +53,17 @@ def test_valid_image_content_and_generated_names(fmt, upload_dir, alice, bob):
     assert response.status_code == 201, response.text
     stored = response.json()['images'][0]
     assert len(stored['id']) == 32 and 'unsafe' not in stored['url'] and '..' not in stored['url']
-    assert lost_images.image_path(stored['url']).is_file()
-    assert len(list(upload_dir.iterdir())) == 1
+    fetched = client.get(stored['url'])
+    assert fetched.status_code == 200
+    assert fetched.headers['content-type'] == Image.MIME[fmt]
+    Image.open(BytesIO(fetched.content)).verify()
 
 
 def test_upload_batch_and_total_limit(upload_dir, alice, bob):
     item_id = announcement(alice[0])
     assert len(upload(item_id, [image(), image()]).json()['images']) == 2
     assert upload(item_id, [image()] * 4).status_code == 422
-    assert len(list(upload_dir.iterdir())) == 2
+    assert len(client.get(f'/lost-items/{item_id}').json()['images']) == 2
     assert len(upload(item_id, [image()] * 3).json()['images']) == 5
     assert upload(item_id, [image()]).status_code == 422
     assert upload(announcement(alice[0]), [image()] * 6).status_code == 422
@@ -104,38 +106,30 @@ def test_image_delete_and_announcement_cleanup(upload_dir, alice, bob):
     endpoint = f"/lost-items/{item_id}/images/{images[0]['id']}"
     assert client.delete(endpoint, headers=bob[0]).status_code == 403
     assert client.delete(endpoint, headers=alice[0]).status_code == 204
-    assert not lost_images.image_path(images[0]['url']).exists()
+    assert client.get(images[0]['url']).status_code == 404
     assert len(client.get(f'/lost-items/{item_id}').json()['images']) == 1
     assert client.delete(endpoint, headers=alice[0]).status_code == 404
     assert client.delete(f'/lost-items/{item_id}', headers=bob[0]).status_code == 403
     assert client.delete(f'/lost-items/{item_id}', headers=alice[0]).status_code == 204
-    assert not list(upload_dir.iterdir())
+    assert client.get(images[1]['url']).status_code == 404
 
 
 def test_image_cannot_be_deleted_from_another_announcement(alice, bob):
     first, second = announcement(alice[0]), announcement(alice[0])
     stored = upload(first, [image()]).json()['images'][0]
     assert client.delete(f"/lost-items/{second}/images/{stored['id']}", headers=alice[0]).status_code == 404
-    assert lost_images.image_path(stored['url']).exists()
+    assert client.get(stored['url']).status_code == 200
 
 
-def test_failed_disk_write_removes_partial_batch(monkeypatch, upload_dir, alice, bob):
+def test_image_persists_in_database_without_local_disk_files(database_engine, upload_dir, alice, bob):
     item_id = announcement(alice[0])
-    original = Path.open
-    writes = 0
-
-    def failing_open(path, mode='r', *args, **kwargs):
-        nonlocal writes
-        if path.parent == upload_dir and mode == 'xb':
-            writes += 1
-            if writes == 2:
-                raise OSError('Simulated full disk')
-        return original(path, mode, *args, **kwargs)
-
-    monkeypatch.setattr(Path, 'open', failing_open)
-    assert upload(item_id, [image(), image()]).status_code == 500
+    stored = upload(item_id, [image('PNG')]).json()['images'][0]
     assert not list(upload_dir.iterdir())
-    assert client.get(f'/lost-items/{item_id}').json()['images'] == []
+    # Simulate backend restart / fresh database connection pool.
+    database_engine.dispose()
+    response = client.get(stored['url'])
+    assert response.status_code == 200 and response.headers['content-type'] == 'image/png'
+    Image.open(BytesIO(response.content)).verify()
 
 
 def test_announcement_without_images(alice, bob):
@@ -143,25 +137,25 @@ def test_announcement_without_images(alice, bob):
     assert client.get(f'/lost-items/{item_id}').json()['images'] == []
 
 
-def test_failed_deletion_returns_error_and_keeps_retryable_record(monkeypatch, alice, bob):
-    item_id = announcement(alice[0])
-    images = upload(item_id, [image(), image()]).json()['images']
-    original = Path.unlink
-    blocked = lost_images.image_path(images[1]['url'])
+def test_health_and_no_store_on_authenticated_responses(alice):
+    health = client.get('/health')
+    assert health.status_code == 200 and health.json() == {'status': 'ok'}
+    me = client.get('/auth/me', headers=alice[0])
+    assert me.status_code == 200 and me.headers.get('cache-control') == 'no-store'
 
-    def failing_unlink(path, *args, **kwargs):
-        if path == blocked:
-            raise PermissionError('Simulated locked file')
-        return original(path, *args, **kwargs)
 
-    monkeypatch.setattr(Path, 'unlink', failing_unlink)
-    assert client.delete(f'/lost-items/{item_id}', headers=alice[0]).status_code == 500
-    remaining = client.get(f'/lost-items/{item_id}').json()['images']
-    assert remaining == [images[1]] and blocked.is_file()
-    assert client.delete(f"/lost-items/{item_id}/images/{images[1]['id']}", headers=alice[0]).status_code == 500
-    monkeypatch.setattr(Path, 'unlink', original)
-    assert client.delete(f'/lost-items/{item_id}', headers=alice[0]).status_code == 204
-    assert not blocked.exists()
+def test_database_url_enforces_ssl_for_remote_neon_hosts(monkeypatch):
+    from app.database import database_url
+
+    monkeypatch.setenv('DATABASE_URL', 'postgresql://user:pass@ep-demo-123.us-east-2.aws.neon.tech/neondb')
+    remote = database_url()
+    assert remote.drivername == 'postgresql+psycopg'
+    assert remote.query.get('sslmode') == 'require'
+
+    monkeypatch.setenv('DATABASE_URL', 'postgresql://birge:pass@localhost:5432/birge')
+    local = database_url()
+    assert local.drivername == 'postgresql+psycopg'
+    assert 'sslmode' not in local.query
 
 
 def test_all_ten_seed_records_and_assets():
@@ -251,11 +245,7 @@ def test_swagger_and_frontend_integration_contract():
     assert client.get('/static/images/food/ATTRIBUTION.md').status_code == 200
 
 
-def test_uploaded_image_served_by_fastapi(upload_dir, monkeypatch, alice, bob):
-    # The mount retains its real directory; patch only this test to use a temporary mount.
-    from fastapi.staticfiles import StaticFiles
-    mount = next(route for route in app.routes if getattr(route, 'path', '') == '/uploads/lost_items')
-    monkeypatch.setattr(mount, 'app', StaticFiles(directory=upload_dir))
+def test_uploaded_image_served_by_fastapi(alice, bob):
     item_id = announcement(alice[0])
     stored = upload(item_id, [image()]).json()['images'][0]
     response = client.get(stored['url'])

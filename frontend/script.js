@@ -40,7 +40,7 @@ async function api(path, options={}) {
     throw new Error(message);
   }
   if (result === null) {
-    throw new Error('API жауабы дұрыс емес. Сайтты FastAPI арқылы ашыңыз: http://127.0.0.1:8000/app/');
+    throw new Error('API жауабы дұрыс емес. Серверді тексеріңіз.');
   }
   return result;
 }
@@ -296,8 +296,11 @@ function setSession(token, user=null){
   $('#profileButton .avatar').textContent = (user?.username?.[0] || 'B').toUpperCase();
 }
 async function restoreSession(){
-  if (!TOKEN) return setSession(null);
-  try { setSession(TOKEN, await api('/auth/me')); } catch { setSession(null); }
+  if (TOKEN) {
+    try { setSession(TOKEN, await api('/auth/me')); } catch { setSession(null); }
+  } else {
+    setSession(null);
+  }
   await loadBackend().catch(showError);
 }
 let authMode = 'login';
@@ -340,7 +343,6 @@ restoreSession();
 function renderHomeFeed(){const all=[...confessions].slice(0,2);$('#homeFeed').innerHTML=all.length?all.map(x=>`<div class="mini-feed-item"><div class="feed-dot">${icon('message-circle')}</div><div><b>Анонимді студент</b><p>${escapeHtml(x.text.slice(0,105))}${x.text.length>105?'…':''}</p></div></div>`).join(''):'<div class="empty-state">Әзірге жазба жоқ. Ishimде бөлімінде алғашқы ойыңызды бөлісіңіз.</div>';$('#postStat').textContent=String(confessions.length+lostItems.length+skills.length)}
 function refresh(){renderFood();renderLost();renderSkills();renderConfessions();renderHomeFeed()}
 refresh();
-loadBackend().catch(showError);
 loadFood(true);
 $$('.feature-card').forEach(card=>{card.tabIndex=0;card.setAttribute('role','link');card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();navigate(card.dataset.go)}})});
 $$('.nav-link').forEach(button=>button.setAttribute('aria-label',button.textContent.trim()));

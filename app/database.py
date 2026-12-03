@@ -27,18 +27,23 @@ def database_url():
     except (ArgumentError, ValueError):
         raise ValueError('DATABASE_URL is invalid.') from None
     if url.drivername in {'postgres', 'postgresql'}:
-        return url.set(drivername='postgresql+psycopg')
-    if url.drivername != 'postgresql+psycopg':
+        url = url.set(drivername='postgresql+psycopg')
+    elif url.drivername != 'postgresql+psycopg':
         raise ValueError('DATABASE_URL must use PostgreSQL with psycopg.')
+    local_hosts = {None, '', 'localhost', '127.0.0.1', '::1'}
+    if url.host not in local_hosts and 'sslmode' not in url.query:
+        url = url.update_query_dict({'sslmode': 'require'})
     return url
 
-#123456
+
 @lru_cache(maxsize=1)
 def session_factory():
     engine = create_engine(
-        database_url(), 
-        pool_pre_ping=True, 
-        hide_parameters=True)
+        database_url(),
+        pool_pre_ping=True,
+        pool_recycle=300,
+        hide_parameters=True,
+    )
     return sessionmaker(engine, expire_on_commit=False)
 
 

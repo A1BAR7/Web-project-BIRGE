@@ -4,6 +4,39 @@ HTML/CSS/JavaScript frontend with a FastAPI backend. Lost & Found, Däm,
 SkillQos and Ishimде use PostgreSQL through SQLAlchemy. The API is available
 in Swagger, and the frontend requires no build step. Source files use UTF-8.
 
+## Live Application
+
+*Pending final cloud account deployment (do not hardcode unverified URLs). Replace with the actual URLs once deployed to Neon, Render, and Vercel:*
+
+- **Frontend (Vercel):** *Pending Vercel deployment*
+- **Backend (Render):** *Pending Render deployment*
+- **API Documentation (Swagger):** *Pending Render deployment (`/docs`)*
+- **Health Check:** *Pending Render deployment (`/health`)*
+
+## Production Architecture (Vercel + Render + Neon)
+
+- **Frontend — Vercel (Hobby / Free):** Serves the existing static HTML/CSS/JS frontend (`frontend/`) and static assets (`static/`) directly from the repository root via `vercel.json` rewrites, keeping relative API calls (`/auth/*`, `/food`, `/lost-items`, `/skills`, `/confessions`, `/uploads/*`, `/health`) routed seamlessly to the Render backend.
+- **Backend — Render Web Service (Free):** Runs FastAPI with Uvicorn (`alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`) configured via `render.yaml`, with health checks at `GET /health`, configurable `CORS_ORIGINS`, and `Cache-Control: no-store` on authenticated responses.
+- **Database — Neon PostgreSQL (Free):** Serverless PostgreSQL connected via `DATABASE_URL` with `psycopg` v3 and automatic `sslmode=require` + `pool_pre_ping` / `pool_recycle=300` for serverless scale-to-zero recovery.
+- **Persistent Image Storage:** Lost & Found uploaded images (validated JPG/JPEG/PNG/WebP, max 5 MB each, max 5 per post) are stored as binary data in PostgreSQL (`lost_item_images`, migration `0003`) and served from `GET /uploads/lost_items/{filename}`, so uploads survive Render free-tier restarts and redeploys without paid object storage.
+
+### Deployment Steps
+
+1. **Neon PostgreSQL (`https://console.neon.tech`):**
+   - Create a free PostgreSQL project (`birge`) and copy the pooled connection string (`postgresql://...?sslmode=require`).
+2. **Render Backend (`https://dashboard.render.com`):**
+   - Create a **Web Service** (or **Blueprint** using `render.yaml`) connected to `https://github.com/A1BAR7/Web-project-BIRGE`.
+   - Root Directory: `.` | Runtime: Python (`3.12.7`) | Plan: Free
+   - Build Command: `pip install -r requirements.txt`
+   - Start Command: `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+   - Health Check Path: `/health`
+   - Environment Variables: `DATABASE_URL` (Neon connection string), `SECRET_KEY` (random >= 32 chars), `JWT_ALGORITHM=HS256`, `ACCESS_TOKEN_EXPIRE_MINUTES=30`, `CORS_ORIGINS` (your Vercel URL, e.g. `https://birge.vercel.app`).
+   - Verify `https://<your-render-service>.onrender.com/health` returns `{"status":"ok"}`.
+3. **Vercel Frontend (`https://vercel.com/new`):**
+   - If your Render backend URL differs from `https://birge-backend.onrender.com`, update the destination URL in `vercel.json` first and push.
+   - Import `https://github.com/A1BAR7/Web-project-BIRGE` with Root Directory `.`, Framework Preset `Other`, empty Build Command, and empty Output Directory.
+   - Deploy and verify the public Vercel URL loads Däm, Lost & Found, SkillQos, Ishimде, registration, login, and image uploads.
+
 ## Installation and startup
 
 ### Quick start on Windows
@@ -77,11 +110,10 @@ empty list.
 Five images per announcement, each at most **5 × 1024 × 1024 bytes**. JPG/JPEG,
 PNG and WebP are supported. Pillow verifies and decodes content; extension and
 MIME must match. Invalid formats/content/counts return **422**, oversized files
-**413**, ownership violations **403**, missing records/images **404**, and disk
-failures **500** with a retry message. A 20-megapixel limit bounds decoding memory.
-Batches validate before writing; failed writes remove their new files. UUID
-filenames ignore user paths. Files live in `uploads/lost_items/`, served from
-`/uploads/lost_items/`.
+**413**, ownership violations **403**, missing records/images **404**. A 20-megapixel
+limit bounds decoding memory. Batches validate atomically before committing. UUID
+filenames ignore user paths. Images are persisted in PostgreSQL (`lost_item_images`)
+and served from `/uploads/lost_items/{filename}` so they survive ephemeral host restarts.
 
 The frontend provides drag/drop, selection, previews, removal before upload,
 image counters, validation/loading, galleries, enlarged previews, adding photos
@@ -259,10 +291,11 @@ temporary schema per test and use temporary directories for uploads.
 
 ## Known limitations
 
+- **Render free-tier cold starts:** Free Render Web Services spin down after ~15 minutes of inactivity; the first request after idle takes ~30–50 seconds to wake up.
+- **Neon free-tier auto-suspend:** Neon serverless compute suspends after inactivity and wakes automatically on the next query (`pool_pre_ping=True` and `pool_recycle=300` handle reconnects).
+- **Vercel rewrite payload limit:** Vercel Hobby rewrites enforce a 4.5 MB request body limit; keep Lost & Found image upload batches under ~4 MB when uploading through the Vercel proxy.
 - Existing `owner_id`/`author_id`/`applicant_id`/`user_id` columns have no foreign key
-  to `users` (legacy rows hold demo ids, which cannot be deleted or remapped
-  automatically). Legacy rows created before authentication may therefore be attributed
-  to a new account that happens to receive the same numeric id.
+  to `users` (preserved from the original Assignment 7 repository baseline).
 - Access tokens are not revocable before expiry (there is no refresh token or logout
   endpoint on the server); the frontend logout discards the token locally.
 - No rate limiting or account lockout on `/auth/login`.
