@@ -1,0 +1,19 @@
+[mcp_servers.serena]
+command = "python"
+args = ["-I", ".codex/stdio_mcp.py", "serena"]
+cwd = ".."
+startup_timeout_sec = 60
+enabled_tools = ["get_symbols_overview", "find_symbol", "find_referencing_symbols", "search_for_pattern"]
+
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+enabled = false
+enabled_tools = ["resolve-library-id", "query-docs"]
+
+[mcp_servers.playwright]
+command = "python"
+args = ["-I", ".codex/stdio_mcp.py", "playwright"]
+cwd = ".."
+enabled = false
+startup_timeout_sec = 30
+enabled_tools = ["browser_navigate", "browser_snapshot", "browser_click", "browser_type", "browser_fill_form", "browser_press_key", "browser_select_option", "browser_resize", "browser_take_screenshot", "browser_close"]

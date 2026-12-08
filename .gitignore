@@ -9,3 +9,5 @@ uploads/lost_items/*
 .env.*
 !.env.example
 .birge-local/
+.serena/*
+!.serena/project.yml

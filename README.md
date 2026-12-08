@@ -6,6 +6,8 @@ in Swagger, and the frontend requires no build step. Source files use UTF-8.
 
 ## Installation and startup
 
+For the team's Windows Codex setup, see [AI development tooling](docs/AI_TOOLING.md).
+
 ### Quick start on Windows
 
 With Python 3.12 or a current Python 3.10/3.11 patch release installed, double-click
