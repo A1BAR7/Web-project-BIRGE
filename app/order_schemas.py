@@ -12,7 +12,7 @@ FulfillmentType = Literal['pickup', 'delivery']
 OrderType = Literal['asap', 'scheduled']
 OrderStatus = Literal['pending', 'confirmed', 'preparing', 'ready_for_pickup',
                       'out_for_delivery', 'completed', 'cancelled']
-MeetingPoint = Literal['main_entrance', 'university_hall', 'dormitory_entrance', 'other']
+MeetingPoint = Literal['wifi_zone', 'main_entrance', 'university_hall', 'dormitory_entrance', 'other']
 
 
 def utc(value):

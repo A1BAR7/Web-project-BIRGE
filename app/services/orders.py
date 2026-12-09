@@ -54,10 +54,8 @@ def fulfillment(body, foods, restaurant):
             if location is None:
                 raise HTTPException(422, 'Select a pickup location available for every item')
         return location
-    if body.pickup_location_id is not None or body.delivery_meeting_point is None:
-        raise HTTPException(422, 'Select an SDU meeting point for delivery')
-    if body.delivery_meeting_point == 'other' and len(body.delivery_instructions or '') < 3:
-        raise HTTPException(422, 'Describe the meeting point within SDU University')
+    if body.pickup_location_id is not None or body.delivery_meeting_point != 'wifi_zone':
+        raise HTTPException(422, 'Жеткізу орны ретінде SDU Wifi-zone таңдаңыз.')
     return None
 
 

@@ -5,6 +5,7 @@ const orderLabels = {
   completed:'Аяқталды', cancelled:'Бас тартылды'
 };
 const meetingLabels = {
+  wifi_zone:'SDU Wifi-zone',
   main_entrance:'Бас кіреберіс', university_hall:'Университет холлы',
   dormitory_entrance:'Жатақхана кіреберісі', other:'SDU ішіндегі басқа орын'
 };
@@ -238,7 +239,7 @@ function renderCheckout(lines,provider){
   const locations = pickup ? lines[0].food.pickup_locations.filter(location=>location.is_active &&
     lines.every(line=>line.food.pickup_locations.some(other=>other.id===location.id&&other.is_active))) : [];
   const deliveryControls = `<label class="order-field">Кездесу орны<select name="delivery_meeting_point" required>
-    ${option('','Орын таңдаңыз')}${Object.entries(meetingLabels).map(([key,label])=>option(key,label)).join('')}</select></label>
+    ${option('wifi_zone',meetingLabels.wifi_zone)}</select></label>
     <label class="order-field">Жеткізуге қатысты нұсқау<textarea name="delivery_instructions" maxlength="300" rows="2"></textarea></label>`;
   const pickupControls = `<label class="order-field">Алып кету орны<select name="pickup_location_id" required>
     ${locations.length===1?'':option('','Орын таңдаңыз')}${locations.map(location=>option(location.id,locationLabel(location))).join('')}</select></label>
@@ -281,10 +282,6 @@ function renderCheckout(lines,provider){
     if (pickup) {
       const chosen = locations.find(loc => String(loc.id) === String(fields.pickup_location_id.value));
       $('#checkoutLocationInfo').textContent = chosen ? locationLabel(chosen) : 'Таңдалмаған';
-    } else {
-      const other=fields.delivery_meeting_point.value==='other';
-      fields.delivery_instructions.required=other;
-      fields.delivery_instructions.minLength=other?3:0;
     }
     const date = scheduled ? scheduledDate(fields.day.value,fields.time.value) : null;
     $('#scheduleSummary').textContent = date ? localDate.format(date)+' · Алматы уақыты' : '';
@@ -297,7 +294,6 @@ function renderCheckout(lines,provider){
     if (pickup && draft.pickup_location_id && locations.some(loc=>loc.id===draft.pickup_location_id)) {
       fields.pickup_location_id.value=String(draft.pickup_location_id);
     } else if (!pickup) {
-      if (draft.delivery_meeting_point) fields.delivery_meeting_point.value=draft.delivery_meeting_point;
       fields.delivery_instructions.value=draft.delivery_instructions||'';
     }
     if (draft.scheduled_at && Number.isFinite(Date.parse(draft.scheduled_at))) {

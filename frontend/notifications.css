@@ -2,15 +2,16 @@
 #notificationButton { position: relative; }
 .notification-count { position: absolute; inset: -4px -4px auto auto; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 12px; background: var(--action-bg); color: var(--action-text); font-size: 10px; font-weight: 700; text-align: center; line-height: 17px; }
 .notification-popover { position: absolute; z-index: 60; top: calc(100% + 9px); right: 0; width: min(380px, calc(100vw - 32px)); max-height: min(530px, 77vh); overflow: auto; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow); }
-.notification-popover h2, .notification-settings h2 { font-size: 18px; }
+.notification-popover h2, .notification-settings h2 { font-size: 21px; }
 .notification-popover .panel-heading { align-items: center; margin-bottom: 8px; }
 .notification-popover .panel-heading button { min-height: 44px; }
 .notification-heading { flex-wrap: wrap; gap: 10px; }
 .notification-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .notification-items { list-style: none; padding: 0; margin: 0; }
-.notification-item { border-bottom: 1px solid var(--line); padding: 10px 0; overflow-wrap: anywhere; }
+.notification-item { border-bottom: 1px solid var(--line); padding: 12px 8px; overflow-wrap: anywhere; }
 .notification-item:last-child { border-bottom: 0; }
-.notification-item button { display: grid; text-align: left; border: 0; background: transparent; padding: 0; min-height: 32px; color: var(--green); font-weight: 600; overflow-wrap: anywhere; }
+.notification-item:focus-within { background: var(--soft); border-radius: var(--radius-control); }
+.notification-item button { display: grid; text-align: left; border: 0; background: transparent; padding: 0; min-height: 32px; color: var(--brand); font-weight: 600; overflow-wrap: anywhere; }
 .notification-item button:hover { text-decoration: underline; }
 .notification-item button.notification-read { display: inline-flex; align-items: center; min-height: 32px; margin-inline-start: 8px; font-size: 12px; }
 .notification-item p { margin: 2px 0 4px; }
@@ -22,4 +23,7 @@
 @media (max-width: 620px) {
   .notification-popover { position: fixed; inset: 61px 12px auto 12px; width: auto; }
   .notification-item button { min-height: 44px; }
+}
+@media (max-width: 365px) {
+  .notification-popover { top: 112px; }
 }

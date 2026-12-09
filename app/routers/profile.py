@@ -1,6 +1,6 @@
 """Private student card and saved mascot outfit."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
@@ -49,6 +49,10 @@ class ProfileData(BaseModel):
     outfit: Outfit = Field(default_factory=Outfit)
 
 
+class ProfileUpdate(ProfileData):
+    faculty: Literal['', 'SITAM', 'SSBL', 'EDU'] = ''
+
+
 @router.get('', response_model=ProfileData)
 def get_profile(user: CurrentUser, db: DatabaseSession):
     profile = db.get(StudentProfile, user.id)
@@ -56,7 +60,7 @@ def get_profile(user: CurrentUser, db: DatabaseSession):
 
 
 @router.put('', response_model=ProfileData)
-def put_profile(body: ProfileData, user: CurrentUser, db: DatabaseSession):
+def put_profile(body: ProfileUpdate, user: CurrentUser, db: DatabaseSession):
     # An outfit save and a card edit can run independently. Only replace supplied fields.
     if not body.model_fields_set:
         return get_profile(user, db)

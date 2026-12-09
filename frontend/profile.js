@@ -28,6 +28,7 @@
   const editDialog = $('#studentEditDialog');
   const cardDialog = $('#studentCardDialog');
   const editForm = $('#studentEditForm');
+  const schoolOptions = new Set([...editForm.elements.faculty.options].map(option => option.value));
   const grid = $('#wardrobeGrid');
   const filters = $('#wardrobeFilters');
   const tabbar = $('.mobile-tabbar');
@@ -74,7 +75,7 @@
     for (const face of faces) {
       for (const field of $$('[data-card-field]', face)) {
         const name = field.dataset.cardField;
-        const value = profile[name];
+        const value = name === 'faculty' && !schoolOptions.has(profile[name]) ? '' : profile[name];
         field.textContent = value
           ? (name === 'instagram' && !value.startsWith('@') ? '@' + value : value)
           : (name === 'full_name' ? ME.username : '—');
@@ -221,6 +222,7 @@
     const profile = {...defaults, ...cached?.profile, outfit: {...defaults.outfit, ...withoutHeadphones(cached?.profile?.outfit)}};
     const pending = cached?.pending || null;
     if (pending?.outfit) pending.outfit = withoutHeadphones(pending.outfit);
+    if (pending && !schoolOptions.has(pending.faculty)) delete pending.faculty;
     account = {
       key, profile, pending, backedUp: Boolean(cached),
       draft: {...profile.outfit}, loadFailed: false,
@@ -281,6 +283,7 @@
   $('#studentCardEdit').onclick = () => {
     if (!account) return;
     for (const field of fields) editForm.elements[field].value = account.profile[field] ?? '';
+    if (!schoolOptions.has(account.profile.faculty)) editForm.elements.faculty.value = '';
     editDialog.showModal();
   };
   editForm.onsubmit = event => {

@@ -19,7 +19,7 @@ def test_student_card_is_private_and_persists(sessions, alice, bob):
     assert initial['student_id'] == ''
     assert initial['outfit'] == {'hat': 2, 'clothes': 1, 'shoes': 1, 'acc': None}
     data = {
-        'full_name': '  Алихан Смагулов  ', 'faculty': 'Инженерия', 'major': 'Computer Science',
+        'full_name': '  Алихан Смагулов  ', 'faculty': 'SITAM', 'major': 'Computer Science',
         'year': 3, 'phone': '+7 (707) 123-45-67', 'instagram': '@alikhan_sdu',
         'student_id': '0220104083', 'outfit': {'hat': 3, 'clothes': 2, 'shoes': 4, 'acc': None},
     }
@@ -37,7 +37,7 @@ def test_student_card_is_private_and_persists(sessions, alice, bob):
 
 @pytest.mark.parametrize('payload', [
     {'user_id': 2}, {'student_id': '1e5'}, {'student_id': '1' * 21}, {'year': '3'},
-    {'full_name': 'Разрыв\x00'}, {'instagram': 'https://example.org'},
+    {'full_name': 'Разрыв\x00'}, {'instagram': 'https://example.org'}, {'faculty': 'Инженерия'},
     {'outfit': {'acc': 0}}, {'outfit': {'acc': 5}}, {'outfit': {'hat': True}}, {'outfit': {'hat': '4'}},
     {'outfit': {'base': 1}},
 ])

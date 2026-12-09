@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./academic.css" />
   <link rel="stylesheet" href="./notifications.css" />
   <link rel="stylesheet" href="./profile.css" />
+  <link rel="stylesheet" href="./chat.css" />
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Мазмұнға өту</a>
@@ -246,7 +247,7 @@
       <div class="student-card-details">
         <p class="student-name" data-card-field="full_name"></p>
         <dl class="student-fields">
-          <div class="student-faculty"><dt>Факультет</dt><dd data-card-field="faculty"></dd></div>
+          <div class="student-faculty"><dt>Мектеп</dt><dd data-card-field="faculty"></dd></div>
           <div><dt>Курс</dt><dd data-card-field="year"></dd></div>
           <div><dt>Мамандық</dt><dd data-card-field="major"></dd></div>
           <div><dt>Телефон</dt><dd data-card-field="phone"></dd></div>
@@ -268,7 +269,12 @@
     <div class="student-dialog-heading"><h2 id="studentEditTitle">Деректерді өңдеу</h2><button type="button" data-close-student-dialog aria-label="Жабу"><span data-icon="x"></span></button></div>
     <form id="studentEditForm">
       <label>Аты-жөні<input name="full_name" maxlength="120" autocomplete="name" placeholder="Әлихан Смағұлов" autofocus /></label>
-      <label>Факультет<input name="faculty" maxlength="120" placeholder="Инженерия және жаратылыстану ғылымдары" /></label>
+      <label>Мектеп<select name="faculty" required>
+        <option value="">Мектепті таңдаңыз</option>
+        <option value="SITAM">SITAM</option>
+        <option value="SSBL">SSBL</option>
+        <option value="EDU">EDU</option>
+      </select></label>
       <div class="student-form-pair">
         <label>Курс<input name="year" type="number" min="1" max="10" /></label>
         <label>Мамандық<input name="major" maxlength="120" placeholder="Компьютерлік ғылымдар" /></label>
@@ -296,6 +302,37 @@
     <h2 id="academicDetailTitle" tabindex="-1"></h2><div id="academicDetailContent"></div>
   </dialog>
   <dialog id="actionDialog" aria-labelledby="actionTitle"><form id="actionForm"><button type="button" class="modal-close" id="closeAction" aria-label="Жабу"><span data-icon="x"></span></button><div class="section-kicker">BIRGE</div><h2 id="actionTitle"></h2><div id="actionFields"></div><div id="actionButtons" class="dialog-actions"></div></form></dialog>
+  <button type="button" class="bars-launcher" id="barsLaunch" aria-haspopup="dialog" aria-controls="barsChat">
+    <span class="bars-avatar" aria-hidden="true"><img src="/static/images/mascot/base_mascot.png" alt=""></span>
+    Барсқа сұрақ қою
+  </button>
+  <dialog class="bars-chat" id="barsChat" aria-labelledby="barsTitle">
+    <header class="bars-header">
+      <span class="bars-avatar" aria-hidden="true"><img src="/static/images/mascot/base_mascot.png" alt=""></span>
+      <h2 id="barsTitle">SDU барысы</h2>
+      <button class="icon-button" type="button" id="barsClose" aria-label="Жабу"><span data-icon="x"></span></button>
+    </header>
+    <div class="bars-body">
+      <div class="bars-intro" id="barsIntro">
+        <p>SDU, кампус өмірі және Moodle-дегі оқу мерзімдері туралы сұраңыз.</p>
+        <div class="bars-prompts">
+          <button type="button" class="outline-button" data-bars-prompt>Қабылдау талаптары</button>
+          <button type="button" class="outline-button" data-bars-prompt>Алдағы іс-шаралар</button>
+          <button type="button" class="outline-button" data-bars-prompt>Менің Moodle мерзімдерім</button>
+        </div>
+      </div>
+      <div class="bars-log" id="barsLog" role="log" aria-label="Әңгіме тарихы"></div>
+      <p class="bars-wait" id="barsWait" role="status" hidden>Барыс ақпарат іздеп жатыр…</p>
+    </div>
+    <form class="bars-form" id="barsForm">
+      <label for="barsMessage">Сұрағыңыз</label>
+      <div class="bars-compose">
+        <textarea id="barsMessage" rows="2" maxlength="1200" required autofocus></textarea>
+        <button class="primary-button" type="submit">Жіберу</button>
+      </div>
+      <button class="text-button bars-moodle" type="button" id="barsMoodle">Moodle баптаулары</button>
+    </form>
+  </dialog>
   <script src="./icons.js"></script>
   <script src="./ui.js"></script>
   <script src="./script.js"></script>
@@ -306,5 +343,6 @@
   <script src="./vendor/qrcode-generator.js"></script>
   <script src="./vendor/jsbarcode-code128.min.js"></script>
   <script src="./profile.js"></script>
+  <script src="./chat.js"></script>
 </body>
 </html>

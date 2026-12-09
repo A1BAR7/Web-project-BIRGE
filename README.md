@@ -343,6 +343,24 @@ Because real-time restaurant hours and floor-level kitchen availability are not 
 - Both the QR code and the Code 128 barcode contain the entered student ID. They are rendered locally with [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) and [JsBarcode 3.12.3](https://github.com/lindell/JsBarcode). The [SDU logo](https://sdu.edu.kz/en/about-us-3/) is also served locally.
 - The 15 wardrobe items and the base mascot use the same transparent 1000 × 1000 canvas in `static/images/mascot/`. Older saved outfits with headphones load with that accessory removed.
 
+## SDU барысы
+
+The chat uses public SDU and SDU Life pages and the signed-in student's existing Moodle snapshot. Public answers use Gemini 3.5 Flash-Lite and `gemini-embedding-001`. The application sends the public topic and indexed public excerpts to Gemini. Student messages, chat history, Moodle credentials and academic records stay in BIRGE. Chat history stays in memory for the open page and is cleared when the account changes.
+
+1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY` in the project's local `.env`.
+2. Install the current dependencies and create the index from the project directory.
+
+   ```powershell
+   .venv\Scripts\python -m pip install -r requirements.txt
+   .venv\Scripts\python -m scripts.index_sdu
+   ```
+
+3. Run `start.bat`, sign in and select **Барсқа сұрақ қою**. Use **Moodle баптаулары** to connect Moodle through the existing profile. The academic section shows the latest sync and lets you refresh it.
+
+Re-run the index command to refresh public information. It reuses unchanged embeddings and replaces the index after a successful run. The default file is `.birge-local/sdu-knowledge.sqlite3`. Set `SDU_KNOWLEDGE_PATH` in `.env` for a different path, or pass `--dry-run` to check public-page parsing without a Gemini key. The indexer may be run from a local scheduler. Event links go directly to SDU Life and may require SDU sign-in.
+
+The public topic filter supports admissions, programs, university rules, contacts, events, news and clubs. If the index or Gemini is unavailable, the chat reports that public lookup is unavailable. Connected Moodle remains available. The browser and API tests can use synthetic Moodle data and a Gemini stub.
+
 ## Testing
 
 Install development dependencies and run the test suite:

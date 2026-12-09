@@ -55,19 +55,28 @@ def test_scheduled_food_court_is_stored_in_utc(alice):
     response = place(alice, body)
     assert response.status_code == 201, response.text
     order = response.json()
-    assert order['pickup_location']['name'] == 'Food Court' and order['pickup_location']['floor'] == 3
+    assert order['pickup_location']['name'] == 'SDU FoodCourt' and order['pickup_location']['floor'] == 3
     assert order['scheduled_at'] == '2026-12-03T07:40:00Z'
+
+
+def test_both_campus_locations_are_supported_for_a_mixed_canteen_cart(alice):
+    lines = [{'food_id': 10001, 'quantity': 1}, {'food_id': 10006, 'quantity': 1}]
+    for location in (1, 2):
+        response = place(alice, payload(items=lines, pickup_location_id=location))
+        assert response.status_code == 201, response.text
+        assert response.json()['pickup_location']['id'] == location
 
 
 @pytest.mark.parametrize('scheduled', [False, True])
 def test_delivery_has_fixed_address_and_instructions(alice, scheduled):
     options = {'order_type': 'scheduled', 'scheduled_at': '2026-12-03T12:40:00+05:00'} if scheduled else {}
-    response = place(alice, payload(10008, pickup_location_id=None, delivery_meeting_point='other',
-                                    delivery_instructions='South hall', **options))
+    response = place(alice, payload(10008, pickup_location_id=None, delivery_meeting_point='wifi_zone',
+                                    delivery_instructions='Call when you arrive', **options))
     assert response.status_code == 201, response.text
     assert response.json()['fulfillment_type'] == 'delivery'
     assert response.json()['address'] == 'SDU University'
-    assert response.json()['delivery_instructions'] == 'South hall'
+    assert response.json()['delivery_meeting_point'] == 'wifi_zone'
+    assert response.json()['delivery_instructions'] == 'Call when you arrive'
     assert response.json()['pickup_location'] is None
 
 
@@ -80,9 +89,8 @@ def test_delivery_has_fixed_address_and_instructions(alice, scheduled):
     ({'items': [{'food_id': 10001, 'quantity': 1, 'unit_price': '0.01'}]}, 422),
     ({'items': [{'food_id': 10001, 'quantity': 1}, {'food_id': 10001, 'quantity': 1}]}, 422),
     ({'items': [{'food_id': 10001, 'quantity': 1}, {'food_id': 10008, 'quantity': 1}]}, 422),
-    ({'items': [{'food_id': 10001, 'quantity': 1}, {'food_id': 10006, 'quantity': 1}], 'pickup_location_id': 2}, 422),
     ({'pickup_location_id': None}, 422),
-    ({'pickup_location_id': 2}, 422),
+    ({'pickup_location_id': 99}, 422),
     ({'address': 'Different university'}, 422),
     ({'user_id': 42}, 422),
     ({'status': 'confirmed'}, 422),
@@ -96,7 +104,7 @@ def test_delivery_has_fixed_address_and_instructions(alice, scheduled):
     ({'order_type': 'scheduled', 'scheduled_at': '2026-12-03T11:14+05:00'}, 422),
     ({'order_type': 'scheduled', 'scheduled_at': '2026-12-03T18:01+05:00'}, 422),
     ({'items': [{'food_id': 10008, 'quantity': 1}], 'pickup_location_id': None,
-      'delivery_meeting_point': 'other', 'delivery_instructions': '  '}, 422),
+      'delivery_meeting_point': 'other', 'delivery_instructions': 'Old meeting point'}, 422),
 ])
 def test_invalid_orders_leave_no_order(alice, changes, status):
     response = place(alice, payload(**changes))
@@ -180,7 +188,7 @@ def test_order_access_customer_cancellation_and_admin_filters(alice, bob, admin)
     (10001,'ready_for_pickup','out_for_delivery'), (10008,'out_for_delivery','ready_for_pickup')
 ])
 def test_admin_status_transitions_and_terminal_statuses(alice, admin, food_id, stage, invalid):
-    delivery = {'pickup_location_id':None, 'delivery_meeting_point':'main_entrance'} if food_id == 10008 else {}
+    delivery = {'pickup_location_id':None, 'delivery_meeting_point':'wifi_zone'} if food_id == 10008 else {}
     order = place(alice, payload(food_id, **delivery)).json()
     admin_endpoint = f"/admin/orders/{order['id']}/status"
 
@@ -219,8 +227,8 @@ def test_pickup_locations_and_restaurants_seeded():
     locations = client.get('/pickup-locations')
     assert locations.status_code == 200
     assert [(loc['name'], loc['address'], loc['floor']) for loc in locations.json()] == [
-        ('Red Canteen', 'SDU University', 1),
-        ('Food Court', 'SDU University', 3),
+        ('SDU RedCanteen', 'SDU University', 1),
+        ('SDU FoodCourt', 'SDU University', 3),
     ]
     providers = client.get('/restaurants')
     assert providers.status_code == 200

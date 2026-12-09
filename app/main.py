@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DataError, IntegrityError, OperationalError, SQLAlchemyError
 from sqlalchemy import text
 from app.database import DatabaseSession
-from app.routers import academic, auth, lost, skills, confessions, food, orders, moodle, notifications, profile
+from app.routers import academic, auth, chat, lost, skills, confessions, food, orders, moodle, notifications, profile
 from app.services.lost_images import UPLOAD_DIR
 
 app = FastAPI(title='BIRGE Campus Community API',version='1.1.0',description='REST API for Lost & Found, Däm, SkillQos, and Ishimде')
@@ -26,13 +26,14 @@ app.include_router(moodle.router)
 app.include_router(academic.router)
 app.include_router(notifications.router)
 app.include_router(profile.router)
+app.include_router(chat.router)
 
 
 @app.middleware('http')
 async def response_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers['X-Content-Type-Options'] = 'nosniff'
-    if (request.headers.get('Authorization') or request.url.path == '/api/profile'
+    if (request.headers.get('Authorization') or request.url.path in {'/api/profile', '/api/chat'}
             or request.url.path.startswith(('/auth/', '/moodle/', '/academic/', '/notifications'))):
         response.headers['Cache-Control'] = 'no-store'
     return response
