@@ -1,0 +1,15 @@
+.git
+.agents
+.codex
+.aws
+.env*
+.venv
+.birge-local
+.qa
+.dev-deps
+.pytest_cache
+**/__pycache__
+uploads
+Photo
+test_*.py
+conftest.py

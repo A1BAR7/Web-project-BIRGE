@@ -106,3 +106,16 @@ def test_like_persists_across_connections_and_cascades(database_engine, sessions
         session.add(ConfessionLike(post_id=post_id, user_id=3))
         with pytest.raises(IntegrityError):
             session.commit()
+
+
+def test_anonymous_comments_author_and_admin_moderation(alice, bob, admin):
+    post = client.post('/confessions', json={'text':'Campus life'}, headers=alice[0]).json()
+    path = f"/confessions/{post['id']}/comments"
+    response = client.post(path, json={'text':'Anonymous reply'}, headers=bob[0])
+    assert response.status_code == 201
+    comment = response.json()
+    assert set(comment) == {'id','text','can_delete'} and comment['can_delete']
+    assert client.get(path, headers=alice[0]).json() == [{**comment, 'can_delete':False}]
+    assert client.delete(f"{path}/{comment['id']}", headers=alice[0]).status_code == 403
+    assert client.delete(f"{path}/{comment['id']}", headers=admin[0]).status_code == 204
+    assert client.get(path, headers=bob[0]).json() == []

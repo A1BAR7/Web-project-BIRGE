@@ -3,7 +3,7 @@ function setNavOpen(open) {
   document.body.classList.toggle('nav-open', open);
   $('#mobileMenu').setAttribute('aria-expanded', String(open));
   $('#navScrim').hidden = !open;
-  if (open) $('.nav-link.active').focus();
+  if (open) ($('.nav-link.active') || $('.nav-link')).focus();
 }
 $('#mobileMenu').addEventListener('click', () => setNavOpen(!document.body.classList.contains('nav-open')));
 $('#navScrim').addEventListener('click', () => setNavOpen(false));
@@ -16,7 +16,7 @@ document.addEventListener('keydown', event => {
     $('#mobileMenu').focus();
   }
   if (event.key === 'Tab') {
-    const nodes = $$('a[href], button', $('#sidebar'));
+    const nodes = $$('a[href], button', $('#sidebar')).filter(node => !node.hidden);
     if (event.shiftKey && document.activeElement === nodes[0]) {
       event.preventDefault(); nodes.at(-1).focus();
     } else if (!event.shiftKey && document.activeElement === nodes.at(-1)) {
@@ -104,7 +104,7 @@ async function choosePublication() {
   const type = await presentAction({title: 'Қай бөлімге жариялайсыз?', choices: [
     {id: 'lost', label: 'Lost & Found — зат жариялау'},
     {id: 'skill', label: 'SkillQos — дағды ұсыну'},
-    {id: 'confess', label: 'Ishimде — анонимді жазба'}
+    {id: 'confess', label: 'Ishimde — анонимді жазба'}
   ]});
   if (type === 'lost' || type === 'skill') openModal(type);
   else if (type === 'confess') { navigate('confess'); $('#confessInput').focus(); }

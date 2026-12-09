@@ -8,7 +8,7 @@ from typing import Annotated
 from dotenv import load_dotenv
 from fastapi import Depends, HTTPException
 from sqlalchemy import create_engine
-from sqlalchemy.engine import make_url
+from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -21,6 +21,16 @@ def database_url():
     load_dotenv(Path(__file__).resolve().parents[1] / '.env')
     value = os.getenv('DATABASE_URL')
     if not value:
+        if os.getenv('DATABASE_HOST') and os.getenv('POSTGRES_PASSWORD'):
+            try:
+                port = int(os.getenv('DATABASE_PORT', '5432'))
+            except ValueError:
+                raise ValueError('DATABASE_PORT must be an integer.') from None
+            return URL.create(
+                'postgresql+psycopg', username=os.getenv('POSTGRES_USER', 'birge'),
+                password=os.environ['POSTGRES_PASSWORD'], host=os.environ['DATABASE_HOST'],
+                port=port, database=os.getenv('POSTGRES_DB', 'birge'),
+            )
         raise ValueError('Set DATABASE_URL to your PostgreSQL connection URL.')
     try:
         url = make_url(value)
@@ -32,13 +42,9 @@ def database_url():
         raise ValueError('DATABASE_URL must use PostgreSQL with psycopg.')
     return url
 
-#123456
 @lru_cache(maxsize=1)
 def session_factory():
-    engine = create_engine(
-        database_url(), 
-        pool_pre_ping=True, 
-        hide_parameters=True)
+    engine = create_engine(database_url(), pool_pre_ping=True, hide_parameters=True)
     return sessionmaker(engine, expire_on_commit=False)
 
 

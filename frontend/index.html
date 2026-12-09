@@ -4,10 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f6f7f4" />
-  <meta name="description" content="BIRGE — SDU кампус қауымдастығы: Däm, Lost &amp; Found, SkillQos, Ishimде." />
+  <meta name="description" content="BIRGE — SDU кампус қауымдастығы: Däm, Lost &amp; Found, SkillQos, Ishimde." />
   <link rel="icon" type="image/jpeg" href="/static/images/logo.jpg" />
   <title>BIRGE — SDU кампус қауымдастығы</title>
   <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./academic.css" />
+  <link rel="stylesheet" href="./notifications.css" />
+  <link rel="stylesheet" href="./profile.css" />
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Мазмұнға өту</a>
@@ -16,11 +19,14 @@
       <a class="brand" href="#" data-go="home" aria-label="BIRGE — басты бет"><img class="brand-logo" src="/static/images/logo.jpg" width="40" height="40" alt="" /><span>BIRGE</span></a>
       <div class="campus-label">SDU студенттеріне</div>
       <nav class="nav-menu" aria-label="Негізгі навигация">
-        <button class="nav-link active" data-page="home" aria-current="page"><span data-icon="house"></span><span>Басты бет</span></button>
+        <button class="nav-link active" data-page="home" aria-current="page"><span data-icon="house"></span><span>Basty bet</span></button>
+        <button class="nav-link" data-page="academic"><span data-icon="book-open"></span><span>Oqu</span></button>
         <button class="nav-link" data-page="food"><span data-icon="utensils"></span><span>Däm</span><span class="nav-count" id="foodCount">10</span></button>
+        <button class="nav-link" data-page="orders"><span data-icon="shopping-cart"></span><span>Tapsyrystarym</span></button>
         <button class="nav-link" data-page="lost"><span data-icon="search"></span><span>Lost & Found</span></button>
         <button class="nav-link" data-page="skills"><span data-icon="repeat-2"></span><span>SkillQos</span></button>
-        <button class="nav-link" data-page="confess"><span data-icon="message-circle"></span><span>Ishimде</span></button>
+        <button class="nav-link" data-page="confess"><span data-icon="message-circle"></span><span>Ishimde</span></button>
+        <button class="nav-link" data-page="admin" id="adminNavigation" hidden><span data-icon="utensils"></span><span>Basqaru</span></button>
       </nav>
       <div class="sidebar-bottom">
         <div class="sidebar-card"><strong>Бірге болған жақсы</strong><p>Бір кампус. Ортақ мүмкіндіктер.</p></div>
@@ -32,17 +38,26 @@
       <header class="topbar">
         <div class="mobile-header"><button class="icon-button" id="mobileMenu" aria-label="Мәзір" aria-controls="sidebar" aria-expanded="false"><span data-icon="menu"></span></button></div>
         <a class="header-brand" href="#" data-go="home" aria-label="BIRGE — басты бет"><img class="brand-logo" src="/static/images/logo.jpg" width="40" height="40" alt="" /><span>BIRGE</span></a>
-        <div class="breadcrumb"><span>SDU University</span><span class="crumb-dot" aria-hidden="true">/</span><b id="crumbCurrent">Басты бет</b></div>
+        <div class="breadcrumb"><span>SDU University</span><span class="crumb-dot" aria-hidden="true">/</span><b id="crumbCurrent">Basty bet</b></div>
         <div class="top-actions">
+          <button class="icon-button cart-button" id="cartButton" aria-label="Себет" title="Себет"><span data-icon="shopping-cart"></span><span id="cartCount" hidden></span></button>
           <button class="icon-button" id="themeToggle" aria-label="Тақырыпты ауыстыру" title="Тақырыпты ауыстыру"><span data-icon="sun"></span></button>
-          <button class="notification-button" id="notificationButton" aria-label="Хабарламалар" title="Хабарламалар"><span data-icon="bell"></span></button>
+          <div class="notification-anchor">
+            <button class="notification-button" id="notificationButton" type="button" aria-label="Хабарламалар" title="Хабарламалар" aria-controls="notificationPopover" aria-expanded="false"><span data-icon="bell"></span><span class="notification-count" id="notificationCount" hidden></span></button>
+            <section class="notification-popover" id="notificationPopover" aria-labelledby="notificationPopoverTitle" hidden>
+              <div class="panel-heading"><h2 id="notificationPopoverTitle">Хабарламалар</h2><button class="text-button" type="button" data-notice-all>Барлығын оқу</button></div>
+              <p id="notificationPopoverStatus" role="status"></p>
+              <div id="notificationPreview"></div>
+              <button class="outline-button notification-history" type="button" id="notificationHistory">Хабарламалар тарихы</button>
+            </section>
+          </div>
           <button class="primary-button small" id="quickAdd"><span data-icon="plus"></span><span>Жариялау</span></button>
         </div>
       </header>
 
       <section class="page active" id="page-home" aria-label="Басты бет">
         <div class="hero">
-          <div class="hero-copy"><div class="eyebrow"><span class="together-mark" aria-hidden="true"></span>SDU кампус қауымдастығы</div><h1>Күнделікті кампус өмірі — бірге</h1><p>Асхана мәзірін қара, жоғалған затыңды тап, білгеніңмен бөліс.</p><button class="hero-button" data-go="food">Асхана мәзірін көру <span data-icon="arrow-right"></span></button><span class="hero-caption">Däm · Lost & Found · SkillQos · Ishimде</span></div>
+          <div class="hero-copy"><div class="eyebrow"><span class="together-mark" aria-hidden="true"></span>SDU кампус қауымдастығы</div><h1>Күнделікті кампус өмірі — бірге</h1><p>Асхана мәзірін қара, жоғалған затыңды тап, білгеніңмен бөліс.</p><button class="hero-button" data-go="food">Асхана мәзірін көру <span data-icon="arrow-right"></span></button><span class="hero-caption">Däm · Lost & Found · SkillQos · Ishimde</span></div>
           <div class="campus-board"><div class="board-heading"><span>Кампус мәзірі</span><span>Däm</span></div><div id="heroMenu" aria-live="polite"><p class="board-loading">Мәзір жүктелуде…</p></div></div>
         </div>
         <div class="welcome-row"><div><div class="section-kicker">Кампус сервистері</div><h2>Бүгін не істейміз?</h2></div><span class="date-chip" id="todayDate">SDU Campus</span></div>
@@ -50,7 +65,7 @@
           <article class="feature-card food-feature" data-go="food"><div class="feature-top"><span class="feature-icon" data-icon="utensils"></span><span class="feature-number">01</span></div><div><h3>Däm</h3><p>Асхананы таңда, мәзір мен бағаларды салыстыр.</p></div><span class="feature-link">Мәзірді көру <span data-icon="arrow-up-right"></span></span></article>
           <article class="feature-card lost-feature" data-go="lost"><div class="feature-top"><span class="feature-icon" data-icon="search"></span><span class="feature-number">02</span></div><div><h3>Lost & Found</h3><p>Жоғалған затты ізде немесе табылғанын жарияла.</p></div><span class="feature-link">Хабарландырулар <span data-icon="arrow-up-right"></span></span></article>
           <article class="feature-card skill-feature" data-go="skills"><div class="feature-top"><span class="feature-icon" data-icon="repeat-2"></span><span class="feature-number">03</span></div><div><h3>SkillQos</h3><p>Дағды ұсын, үйренуге серіктес тап.</p></div><span class="feature-link">Ұсыныстарды көру <span data-icon="arrow-up-right"></span></span></article>
-          <article class="feature-card confess-feature" data-go="confess"><div class="feature-top"><span class="feature-icon" data-icon="message-circle"></span><span class="feature-number">04</span></div><div><h3>Ishimде</h3><p>Ойыңды анонимді бөліс, өзгелерге қолдау білдір.</p></div><span class="feature-link">Жазбаларды оқу <span data-icon="arrow-up-right"></span></span></article>
+          <article class="feature-card confess-feature" data-go="confess"><div class="feature-top"><span class="feature-icon" data-icon="message-circle"></span><span class="feature-number">04</span></div><div><h3>Ishimde</h3><p>Ойыңды анонимді бөліс, өзгелерге қолдау білдір.</p></div><span class="feature-link">Жазбаларды оқу <span data-icon="arrow-up-right"></span></span></article>
         </div>
         <div class="bottom-grid">
           <section class="content-panel"><div class="panel-heading"><div><div class="section-kicker">Студенттерден</div><h2>Қауымдастықта</h2></div><button class="text-button" data-go="confess">Барлық жазба <span data-icon="arrow-up-right"></span></button></div><div id="homeFeed" class="mini-feed"></div></section>
@@ -58,11 +73,142 @@
         </div>
       </section>
 
+      <section class="page" id="page-notifications" aria-labelledby="notificationHeading">
+        <div class="page-heading notification-heading"><div><h1 id="notificationHeading">Хабарламалар</h1></div><button class="outline-button" type="button" data-notice-all>Барлығын оқылды деп белгілеу</button></div>
+        <p id="notificationPageStatus" class="academic-status" role="status"></p>
+        <div class="notification-layout">
+          <section class="content-panel notification-inbox" aria-label="Хабарламалар тізімі">
+            <div id="notificationPageList"></div><button class="outline-button notification-history" type="button" id="notificationMore" hidden>Тағы көрсету</button>
+          </section>
+          <section class="content-panel notification-settings" aria-labelledby="notificationSettingsHeading">
+            <h2 id="notificationSettingsHeading">Хабарлама баптаулары</h2>
+            <form id="reminderForm">
+              <div class="form-field"><label for="reminderMinutes">Еске салу уақыты, минутпен</label>
+                <input id="reminderMinutes" maxlength="64" inputmode="text" aria-describedby="reminderHelp">
+              </div>
+              <p id="reminderHelp" class="academic-meta">Мысалы, 1440, 180, 60. Өшіру үшін өрісті бос қалдырыңыз.</p>
+              <button class="outline-button" type="submit" id="reminderSave" disabled>Сақтау</button>
+            </form>
+            <div class="notification-push-settings"><h3>Браузердегі хабарламалар</h3>
+              <p class="academic-meta" id="notificationPushStatus"></p>
+              <button class="outline-button" type="button" id="notificationEnable" hidden>Осы браузерде қосу</button>
+              <button class="outline-button" type="button" id="notificationDisable" hidden>Осы браузерде өшіру</button>
+            </div>
+            <p id="notificationSettingsStatus" class="academic-status" role="status"></p>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="page-academic" aria-labelledby="academicHeading">
+        <div class="page-heading academic-heading">
+          <div><h1 id="academicHeading">Оқу</h1><p id="academicSyncLabel"></p></div>
+          <button class="primary-button" type="button" id="academicSync" hidden><span data-icon="repeat-2"></span>Қазір синхрондау</button>
+        </div>
+        <p id="academicStatus" class="academic-status" role="status"></p>
+        <nav id="academicTabs" class="academic-tabs" aria-label="Оқу бөлімдері" hidden>
+          <button type="button" data-ac-tab="overview" aria-pressed="true">Шолу</button>
+          <button type="button" data-ac-tab="courses" aria-pressed="false">Курстар</button>
+          <button type="button" data-ac-tab="assignments" aria-pressed="false">Тапсырмалар</button>
+          <button type="button" data-ac-tab="deadlines" aria-pressed="false">Мерзімдер</button>
+          <button type="button" data-ac-tab="calendar" aria-pressed="false">Күнтізбе</button>
+          <button type="button" data-ac-tab="announcements" aria-pressed="false">Хабарландырулар</button>
+        </nav>
+        <div id="academicContent" aria-busy="false"></div>
+      </section>
+
       <section class="page" id="page-food" aria-label="Däm">
         <div class="page-heading"><div><div class="section-kicker">Däm</div><h1>Кампус мәзірі</h1><p>Асхана, тағам және баға — бір жерде.</p></div></div>
         <div class="toolbar food-toolbar"><div class="search-wrap"><span data-icon="search"></span><input id="foodSearch" aria-label="Тағам атауын іздеу" placeholder="Тағам іздеу" /></div><label>Асхана<select id="foodCanteen"><option value="">Барлығы</option></select></label><label>Санат<select id="foodCategory"><option value="">Барлығы</option></select></label><label>Сұрыптау<select id="foodSort"><option value="">Мәзір реті</option><option value="asc">Арзаннан қымбатқа</option><option value="desc">Қымбаттан арзанға</option></select></label><button class="text-button" id="clearFoodFilters">Тазарту</button></div>
         <div class="food-grid" id="foodGrid" aria-live="polite"></div>
         <p class="demo-note">Бағалар ₸. Жобаға берілген фотолар файл атаулары бойынша сәйкестендірілген. Фотодағы құрам мен баға мәзірден өзгеше болуы мүмкін; карточкадағы ақпаратты басшылыққа алыңыз. <a href="/static/images/food/ATTRIBUTION.md" target="_blank" rel="noopener">Фото дереккөздері</a></p>
+      </section>
+
+      <section class="page" id="page-orders" aria-labelledby="ordersHeading">
+        <div class="page-heading"><div><h1 id="ordersHeading">Тапсырыстарым</h1><p>Тапсырыс күйін және тарихын қараңыз.</p></div><button class="outline-button" data-go="food">Мәзірге өту</button></div>
+        <p id="ordersMessage" role="status"></p>
+        <div id="ordersLists"></div>
+      </section>
+
+      <section class="page" id="page-profile" aria-labelledby="profileHeading">
+        <div class="student-profile">
+          <div class="student-profile-title">
+            <h1 id="profileHeading">Жеке парақша</h1>
+            <span id="studentIdBadge" class="student-id-badge" hidden></span>
+            <button type="button" class="student-settings" data-profile-settings aria-label="Тіркелгі баптаулары"><span data-icon="settings"></span></button>
+          </div>
+          <section aria-labelledby="studentCardTitle">
+            <h2 id="studentCardTitle">SDU студенттік картасы</h2>
+            <div class="student-card" id="studentCard">
+              <div id="studentCardFace"></div>
+              <button type="button" class="student-card-open" id="studentCardOpen" aria-haspopup="dialog" aria-label="SDU картасын толық экранда ашу"></button>
+              <button type="button" class="student-card-edit" id="studentCardEdit" aria-haspopup="dialog"><span data-icon="pencil"></span>Деректерді өңдеу</button>
+            </div>
+          </section>
+          <section class="wardrobe" aria-labelledby="wardrobeHeading">
+            <h2 id="wardrobeHeading">Маскот гардеробы</h2>
+            <div id="wardrobePreview" class="mascot-stage" role="img" aria-label="Маскоттың алдын ала көрінісі"></div>
+            <div id="wardrobeFilters" class="wardrobe-filters" role="group" aria-label="Гардероб санаттары"></div>
+            <div id="wardrobeGrid" class="wardrobe-grid" role="group" aria-label="Гардероб бұйымдары"></div>
+            <button type="button" class="student-save" id="wardrobeSave">Картаға сақтау</button>
+            <p id="studentSyncStatus" class="student-sync-status" role="status" hidden></p>
+          </section>
+        </div>
+        <section id="profileAccount" aria-labelledby="profileAccountTitle">
+        <div class="page-heading"><div><h2 id="profileAccountTitle" tabindex="-1">Тіркелгі баптаулары</h2><p id="profileEmail"></p><p class="demo-note" id="profileMeta"></p></div></div>
+        <form class="content-panel profile-form" id="profileForm">
+          <div class="form-field"><label for="profileUsername">Пайдаланушы аты</label><input id="profileUsername" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\-]+" autocomplete="username"></div>
+          <p class="form-error" role="alert" id="profileError"></p>
+          <div class="dialog-actions"><button class="primary-button" type="submit">Сақтау</button><button class="outline-button" type="button" id="logoutButton">Шығу</button></div>
+        </form>
+        <section class="content-panel profile-content moodle-panel" aria-labelledby="moodleHeading">
+          <h2 id="moodleHeading">Moodle</h2>
+          <p id="moodleStatus" class="moodle-status" role="status" tabindex="-1"></p>
+          <dl id="moodleDetails" class="moodle-details" hidden>
+            <div><dt>Пайдаланушы аты</dt><dd id="moodleUsername"></dd></div>
+            <div><dt>Соңғы сәтті синхрондау</dt><dd id="moodleLastSync"></dd></div>
+          </dl>
+          <form id="moodleForm" method="post" hidden>
+            <div class="form-field"><label for="moodleLogin">Moodle пайдаланушы аты</label><input id="moodleLogin" autocomplete="username" maxlength="255" required></div>
+            <div class="form-field"><label for="moodlePassword">Moodle құпиясөзі</label><input id="moodlePassword" type="password" autocomplete="current-password" maxlength="256" required></div>
+            <p class="moodle-note">SDU Moodle деректерін енгізіңіз. BIRGE құпиясөзді сақтамайды.</p>
+            <div class="dialog-actions"><button type="submit" id="moodleConnect" class="primary-button">Moodle аккаунтын қосу</button></div>
+          </form>
+          <p class="form-error" role="alert" id="moodleError"></p>
+          <div class="dialog-actions moodle-actions">
+            <button type="button" class="primary-button" id="moodleSync" hidden>Қазір синхрондау</button>
+            <button type="button" class="outline-button" id="moodleDisconnect" hidden>Moodle аккаунтын ажырату</button>
+            <button type="button" class="outline-button" id="moodleRetry" hidden>Қайта жүктеу</button>
+          </div>
+        </section>
+        <div class="content-panel profile-content"><h2>Менің жарияланымдарым</h2><div id="profileContent"></div><button class="outline-button" data-go="orders">Тапсырыстарым</button></div>
+        </section>
+      </section>
+
+      <section class="page" id="page-admin" aria-labelledby="adminHeading">
+        <div class="page-heading"><div><h1 id="adminHeading">Däm басқару</h1></div></div>
+        <div class="dialog-actions admin-tabs" aria-label="Әкімші бөлімдері">
+          <button class="outline-button" type="button" id="adminOrdersTab" aria-pressed="true">Тапсырыстар</button>
+          <button class="outline-button" type="button" id="adminMenuTab" aria-pressed="false">Мәзір және жұмыс уақыты</button>
+        </div>
+        <div id="adminOrdersPanel">
+          <div class="order-stats" id="orderStats" aria-label="Тапсырыс статистикасы"></div>
+          <form class="toolbar order-filters" id="adminFilters">
+            <label>Тапсырыс нөмірі<input name="number" placeholder="DM-0042" maxlength="24"></label>
+            <label>Күйі<select name="status" id="adminStatusFilter"></select></label>
+            <label>Асхана / мейрамхана<select name="restaurant_id" id="adminRestaurantFilter"></select></label>
+            <label>Алу тәсілі<select name="fulfillment_type"><option value="">Барлығы</option><option value="pickup">Өзі алып кету</option><option value="delivery">Жеткізу</option></select></label>
+            <label>Тапсырыс / жоспарланған күні<input name="order_date" type="date"></label>
+            <label>Сұрыптау<select name="sort"><option value="scheduled">Жоспарланған уақыт</option><option value="newest">Ең жаңа</option></select></label>
+            <button class="primary-button" type="submit">Іздеу</button>
+          </form>
+          <p id="adminOrdersMessage" role="status"></p>
+          <div class="order-list" id="adminOrdersList"></div>
+        </div>
+        <div id="adminMenuPanel" hidden>
+          <div class="dialog-actions admin-tabs"><button class="primary-button" id="newFoodButton" type="button">Тағам қосу</button><button class="outline-button" id="restaurantHoursButton" type="button">Жұмыс уақытын баптау</button></div>
+          <p id="adminMenuMessage" role="status"></p>
+          <div class="order-list" id="adminMenuList"></div>
+        </div>
       </section>
 
       <section class="page" id="page-lost" aria-label="Lost & Found">
@@ -77,8 +223,8 @@
         <div class="toolbar"><div class="search-wrap"><span data-icon="search"></span><input id="skillSearch" aria-label="Дағды іздеу" placeholder="Дағды немесе студент іздеу" /></div><div class="filter-pills" id="skillFilters" aria-label="Ұсыныс түрі"><button class="filter active" data-filter="all" aria-pressed="true">Барлығы</button><button class="filter" data-filter="teach" aria-pressed="false">Үйретемін</button><button class="filter" data-filter="learn" aria-pressed="false">Үйренемін</button></div></div><div class="skill-grid" id="skillGrid"></div>
       </section>
 
-      <section class="page" id="page-confess" aria-label="Ishimде">
-        <div class="page-heading"><div><div class="section-kicker">Ishimде</div><h1>Айтарыңды айт</h1><p>Ойыңды бөліс. Бұл жерде сенің атың көрінбейді.</p></div></div>
+      <section class="page" id="page-confess" aria-label="Ishimde">
+        <div class="page-heading"><div><div class="section-kicker">Ishimde</div><h1>Айтарыңды айт</h1><p>Ойыңды бөліс. Бұл жерде сенің атың көрінбейді.</p></div></div>
         <div class="confess-compose"><div class="anonymous-avatar" data-icon="message-circle"></div><div class="compose-content"><label for="confessInput">Анонимді жазба</label><p>Құрмет пен қауіпсіздік — бәрінен маңызды.</p><textarea id="confessInput" maxlength="280" placeholder="Ойыңда не бар?"></textarea><div class="compose-footer"><span id="charCount">0 / 280</span><button class="primary-button" id="publishConfess">Жариялау <span data-icon="arrow-right"></span></button></div></div></div>
         <div class="feed-heading"><h2>Студенттер не дейді?</h2><span class="date-chip">Анонимді жазбалар</span></div><div class="confess-feed" id="confessFeed"></div><p class="demo-note">Анонимділік автордың атын көрсетпеуді білдіреді. Қорлау, жеке дерек және зиянды контент жарияламаңыз.</p>
       </section>
@@ -86,19 +232,79 @@
     </main>
   </div>
 
+  <nav class="mobile-tabbar" aria-label="Жылдам өту">
+    <button type="button" data-go="home" aria-current="page"><span data-icon="house"></span>Basty bet</button>
+    <button type="button" data-bottom-schedule><span data-icon="calendar-days"></span>Oqu</button>
+    <button type="button" data-go="food"><span data-icon="shopping-bag"></span>Däm</button>
+    <button type="button" data-go="profile"><span data-icon="circle-user"></span>Jeke paraqsha</button>
+    <button type="button" data-profile-settings><span data-icon="settings"></span>Baptaular</button>
+  </nav>
+  <template id="studentCardTemplate">
+    <div class="student-card-face">
+      <div class="student-portrait" aria-hidden="true"><div class="mascot-stage"></div></div>
+      <img class="student-logo" src="/static/images/sdu-profile-logo.png" alt="SDU университеті" />
+      <div class="student-card-details">
+        <p class="student-name" data-card-field="full_name"></p>
+        <dl class="student-fields">
+          <div class="student-faculty"><dt>Факультет</dt><dd data-card-field="faculty"></dd></div>
+          <div><dt>Курс</dt><dd data-card-field="year"></dd></div>
+          <div><dt>Мамандық</dt><dd data-card-field="major"></dd></div>
+          <div><dt>Телефон</dt><dd data-card-field="phone"></dd></div>
+          <div><dt>Instagram</dt><dd data-card-field="instagram"></dd></div>
+        </dl>
+        <div class="student-card-id"><span>ID</span> <strong data-card-field="student_id"></strong></div>
+      </div>
+      <div class="student-codes" hidden>
+        <svg class="student-barcode" role="img" aria-label="Студент ID-інің штрихкоды"></svg>
+        <div class="student-qr" role="img" aria-label="Студент ID-інің QR коды"></div>
+      </div>
+    </div>
+  </template>
+  <dialog id="studentCardDialog" class="student-card-dialog" aria-labelledby="studentCardDialogTitle">
+    <div class="student-dialog-heading"><h2 id="studentCardDialogTitle">SDU студенттік картасы</h2><button type="button" data-close-student-dialog autofocus aria-label="Жабу"><span data-icon="x"></span></button></div>
+    <div class="student-card" id="studentCardLarge"></div>
+  </dialog>
+  <dialog id="studentEditDialog" class="student-edit-dialog" aria-labelledby="studentEditTitle">
+    <div class="student-dialog-heading"><h2 id="studentEditTitle">Деректерді өңдеу</h2><button type="button" data-close-student-dialog aria-label="Жабу"><span data-icon="x"></span></button></div>
+    <form id="studentEditForm">
+      <label>Аты-жөні<input name="full_name" maxlength="120" autocomplete="name" placeholder="Әлихан Смағұлов" autofocus /></label>
+      <label>Факультет<input name="faculty" maxlength="120" placeholder="Инженерия және жаратылыстану ғылымдары" /></label>
+      <div class="student-form-pair">
+        <label>Курс<input name="year" type="number" min="1" max="10" /></label>
+        <label>Мамандық<input name="major" maxlength="120" placeholder="Компьютерлік ғылымдар" /></label>
+      </div>
+      <label>Телефон<input name="phone" type="tel" maxlength="32" pattern="[0-9+\(\) .\-]*" autocomplete="tel" placeholder="+7 (707) 123-45-67" /></label>
+      <label>Instagram<input name="instagram" maxlength="31" pattern="@?[A-Za-z0-9_.]{1,30}" placeholder="@alikhan_sdu" /></label>
+      <label>Студент ID-і<input name="student_id" inputmode="numeric" maxlength="20" pattern="[0-9]{1,20}" placeholder="220104083" /></label>
+      <div class="student-form-actions"><button type="button" data-close-student-dialog>Бас тарту</button><button type="submit" class="student-save">Сақтау</button></div>
+    </form>
+  </dialog>
+
   <div class="modal-backdrop" id="modalBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription"><button class="modal-close" id="modalClose" aria-label="Жабу"><span data-icon="x"></span></button><div class="section-kicker">BIRGE қауымдастығы</div><h2 id="modalTitle">Жарияланым қосу</h2><p id="modalDescription">Ақпаратпен бөлісіңіз.</p><form id="modalForm"><div id="modalFields"></div><p id="modalError" class="form-error" role="alert"></p><button class="primary-button full" type="submit">Жариялау</button></form></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog id="authDialog" aria-labelledby="authTitle"><form id="authForm"><button type="button" class="modal-close" id="closeAuth" aria-label="Жабу"><span data-icon="x"></span></button><div class="section-kicker">BIRGE</div><h2 id="authTitle">Кіру</h2>
     <div class="form-field" id="authEmailField" hidden><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" maxlength="254" /></div>
     <div class="form-field"><label for="authLogin" id="authLoginLabel">Email немесе пайдаланушы аты</label><input id="authLogin" required minlength="3" maxlength="254" autocomplete="username" /></div>
     <div class="form-field"><label for="authPassword">Құпиясөз (кемінде 8 таңба)</label><input id="authPassword" type="password" required minlength="8" maxlength="128" autocomplete="current-password" /></div>
-    <p id="authError" role="alert" style="color:#b3261e;min-height:1.2em"></p>
+    <p id="authError" class="form-error" role="alert"></p>
     <div class="dialog-actions"><button type="button" class="text-button" id="authSwitch">Аккаунт жоқ па? Тіркелу</button><button type="submit" class="primary-button" id="authSubmit">Кіру</button></div></form></dialog>
   <dialog id="detailDialog" aria-labelledby="detailTitle"><button type="button" class="modal-close" id="closeDetail" aria-label="Жабу"><span data-icon="x"></span></button><div id="detailContent"></div></dialog>
+  <dialog id="cartDialog" class="order-dialog" aria-labelledby="cartTitle"><button type="button" class="modal-close" id="closeCart" aria-label="Жабу"><span data-icon="x"></span></button><h2 id="cartTitle">Себет</h2><div id="cartContent"></div></dialog>
   <dialog id="imageDialog" aria-label="Үлкейтілген фото"><button type="button" class="modal-close" id="closeImage" aria-label="Жабу"><span data-icon="x"></span></button><img id="enlargedImage" alt="" /></dialog>
+  <dialog id="academicDetail" class="academic-detail" aria-labelledby="academicDetailTitle">
+    <button type="button" class="modal-close" id="academicDetailClose" aria-label="Жабу"><span data-icon="x"></span></button>
+    <h2 id="academicDetailTitle" tabindex="-1"></h2><div id="academicDetailContent"></div>
+  </dialog>
   <dialog id="actionDialog" aria-labelledby="actionTitle"><form id="actionForm"><button type="button" class="modal-close" id="closeAction" aria-label="Жабу"><span data-icon="x"></span></button><div class="section-kicker">BIRGE</div><h2 id="actionTitle"></h2><div id="actionFields"></div><div id="actionButtons" class="dialog-actions"></div></form></dialog>
   <script src="./icons.js"></script>
   <script src="./ui.js"></script>
   <script src="./script.js"></script>
+  <script src="./orders.js"></script>
+  <script src="./moodle.js"></script>
+  <script src="./academic.js"></script>
+  <script src="./notifications.js"></script>
+  <script src="./vendor/qrcode-generator.js"></script>
+  <script src="./vendor/jsbarcode-code128.min.js"></script>
+  <script src="./profile.js"></script>
 </body>
 </html>
