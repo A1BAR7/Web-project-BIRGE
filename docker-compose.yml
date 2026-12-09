@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-birge}
+      POSTGRES_USER: ${POSTGRES_USER:-birge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-birge}
+      POSTGRES_USER: ${POSTGRES_USER:-birge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      MOODLE_TOKEN_ENCRYPTION_KEY: ${MOODLE_TOKEN_ENCRYPTION_KEY:-}
+      BIRGE_VAPID_PRIVATE_KEY: ${BIRGE_VAPID_PRIVATE_KEY:-}
+      BIRGE_VAPID_SUBJECT: ${BIRGE_VAPID_SUBJECT:-}
+    ports:
+      - "${BIRGE_HOST:-127.0.0.1}:${BIRGE_PORT:-8000}:8000"
+    volumes:
+      - uploads:/srv/birge/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  postgres_data:
+  uploads:

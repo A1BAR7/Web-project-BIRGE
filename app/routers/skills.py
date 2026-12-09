@@ -54,6 +54,8 @@ def remove_skill(skill_id: int, db: DatabaseSession, user: CurrentUser):
 @router.post('/{skill_id}/requests', status_code=201, response_model=RequestRead)
 def request_skill(skill_id: int, body: RequestCreate, db: DatabaseSession, user: CurrentUser):
     skill = get_or_404(db, Skill, skill_id, lock=True)
+    if not skill.active:
+        raise HTTPException(409, 'This skill is no longer accepting requests')
     if user.id == skill.owner_id:
         raise HTTPException(409, 'Cannot apply to your own skill')
     pending = select(SkillRequest.id).where(

@@ -2,12 +2,15 @@
 
 import os
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from pathlib import Path
+from uuid import uuid4
 
 import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from dotenv import load_dotenv
+
 
 _hasher = PasswordHasher()
 # Verified against when the account does not exist, so login timing doesn't reveal it.
@@ -50,15 +53,18 @@ def settings():
 def create_access_token(user_id):
     secret, algorithm, minutes = settings()
     now = datetime.now(timezone.utc)
-    claims = {'sub': str(user_id), 'iat': now, 'exp': now + timedelta(minutes=minutes)}
+    claims = {'sub': str(user_id), 'iat': now, 'exp': now + timedelta(minutes=minutes), 'jti': uuid4().hex}
     return jwt.encode(claims, secret, algorithm=algorithm), minutes * 60
 
 
 def decode_access_token(token):
-    """Return the user id from a valid token, or None."""
+    """Return the authenticated subject, token digest, and expiry."""
     secret, algorithm, _ = settings()
     try:
         claims = jwt.decode(token, secret, algorithms=[algorithm], options={'require': ['exp', 'sub']})
-        return int(claims['sub'])
-    except (jwt.PyJWTError, ValueError):
+        user_id = int(claims['sub'])
+        if 0 < user_id <= 2**63 - 1:
+            digest = sha256(token.rsplit('.', 1)[0].encode('ascii')).hexdigest()
+            return user_id, digest, datetime.fromtimestamp(claims['exp'], timezone.utc)
+    except (jwt.PyJWTError, ValueError, OverflowError, TypeError, OSError):
         return None

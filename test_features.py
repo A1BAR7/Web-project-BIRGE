@@ -164,9 +164,14 @@ def test_all_ten_seed_records_and_assets():
     items = response.json()
     assert len(items) == 10
     assert [(x['name'], x['price'], x['description'], x['canteen'], x['category']) for x in items] == [row[:5] for row in MENU]
+    representative_photos = {
+        'kapsalon.jpg', 'pizza-margherita.jpg', 'pizza-pepperoni.jpg', 'chicken-pide.jpg', 'hot-dog.jpg',
+    }
     for item in items:
         assert item['currency'] == 'KZT' and item['available'] is True and item['created_at']
-        assert item['image_alt'] and item['image_kind'] == 'authentic'
+        filename = item['image_url'].rsplit('/', 1)[-1]
+        assert item['image_alt']
+        assert item['image_kind'] == ('representative' if filename in representative_photos else 'authentic')
         asset = client.get(item['image_url'])
         assert asset.status_code == 200
         if item['image_kind'] == 'placeholder':

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 144">
+  <defs>
+    <path id="horn" d="M44 68C40 55 15 54 10 36 6 24 14 15 24 17c10 2 11 14 4 16-5 2-9-2-7-5m23 40C39 58 20 60 14 69 7 80 13 92 25 90c7-1 12-10 5-14-4-3-8 0-8 4M44 7c-9 8-9 17 0 24m0 45c-7 10-7 20 0 28" />
+  </defs>
+  <g fill="none" stroke="#c7dfed" stroke-linecap="round" stroke-width="4.6">
+    <use href="#horn"/><use href="#horn" transform="translate(88 0) scale(-1 1)"/>
+    <path d="M44 107 60 124 44 141 28 124Z"/>
+    <path d="m44 116 8 8-8 8-8-8z"/>
+  </g>
+</svg>

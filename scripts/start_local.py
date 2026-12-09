@@ -141,9 +141,21 @@ def open_when_ready(server, url):
         webbrowser.open(url)
 
 
+def start_academic_jobs():
+    from app.database import database_url
+
+    if database_url().host not in {'127.0.0.1', 'localhost', '::1'}:
+        return None
+    return subprocess.Popen(
+        [sys.executable, '-m', 'scripts.run_academic_jobs', '--watch', '--parent-pipe'],
+        cwd=ROOT, stdin=subprocess.PIPE, creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--no-browser', action='store_true', help='Start without opening a browser.')
+    parser.add_argument('--no-academic-jobs', action='store_true', help='Start only the web app.')
     args = parser.parse_args()
 
     try:
@@ -167,7 +179,17 @@ def main():
             print(f'Birge: {url}/app/   Swagger: {url}/docs', flush=True)
             if not args.no_browser:
                 Thread(target=open_when_ready, args=(server, f'{url}/app/'), daemon=True).start()
-            server.run(sockets=[listener])
+            worker = None if args.no_academic_jobs else start_academic_jobs()
+            try:
+                server.run(sockets=[listener])
+            finally:
+                if worker is not None:
+                    worker.stdin.close()
+                    try:
+                        worker.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        worker.terminate()
+                        worker.wait(timeout=5)
         return 0 if server.started else 1
     except (OSError, RuntimeError, tarfile.TarError) as error:
         print(f'BIRGE: {error}', file=sys.stderr)

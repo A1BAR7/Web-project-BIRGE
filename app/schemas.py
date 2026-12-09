@@ -75,6 +75,15 @@ class ConfessionUpdate(BaseModel):
 class ConfessionRead(ConfessionUpdate):
     id: int
     likes: int = Field(ge=0)
+    liked: bool = False
+    can_edit: bool = False
+    can_delete: bool = False
+
+
+class CommentRead(ConfessionCreate):
+    id: int
+    can_delete: bool
+
 
 
 class UserRegister(BaseModel):
@@ -97,6 +106,11 @@ class UserRead(BaseModel):
     role: Literal['user', 'admin']
     is_active: bool
     created_at: datetime
+
+
+class ProfileUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+    username: StoredText = Field(min_length=3, max_length=30, pattern=r'^[A-Za-z0-9_.-]+$')
 
 
 class UserAdminUpdate(BaseModel):

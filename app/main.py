@@ -5,35 +5,37 @@ from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import text
 from sqlalchemy.exc import DataError, IntegrityError, OperationalError, SQLAlchemyError
+from sqlalchemy import text
 from app.database import DatabaseSession
-from app.routers import auth, lost, skills, confessions, food
+from app.routers import academic, auth, chat, lost, skills, confessions, food, orders, moodle, notifications, profile
 from app.services.lost_images import get_image_bytes
 
-load_dotenv(Path(__file__).resolve().parents[1] / '.env')
-
 app = FastAPI(title='BIRGE Campus Community API',version='1.1.0',description='REST API for Lost & Found, Däm, SkillQos, and Ishimде')
-cors_origins = [origin.strip() for origin in os.getenv('CORS_ORIGINS', '').split(',') if origin.strip()]
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=cors_origins or ['*'],
-    allow_methods=['*'],
-    allow_headers=['*'],
-)
+load_dotenv(Path(__file__).resolve().parents[1] / '.env')
+origins = [origin.strip() for origin in os.getenv('CORS_ORIGINS', '').split(',') if origin.strip()]
+if origins:
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=['*'], allow_headers=['*'])
 app.include_router(auth.router)
 app.include_router(lost.router)
 app.include_router(skills.router)
 app.include_router(confessions.router)
 app.include_router(food.router)
+app.include_router(orders.router)
+app.include_router(moodle.router)
+app.include_router(academic.router)
+app.include_router(notifications.router)
+app.include_router(profile.router)
+app.include_router(chat.router)
 
 
 @app.middleware('http')
-async def security_and_cache_headers(request: Request, call_next):
+async def response_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers['X-Content-Type-Options'] = 'nosniff'
-    path = request.url.path
-    if request.headers.get('Authorization') or path.startswith(('/auth/', '/users', '/skills', '/confessions')):
+    if (request.headers.get('Authorization') or request.url.path in {'/api/profile', '/api/chat'}
+            or request.url.path.startswith(('/auth/', '/moodle/', '/academic/', '/notifications',
+                                            '/users', '/skills', '/confessions'))):
         response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -42,17 +44,6 @@ async def security_and_cache_headers(request: Request, call_next):
 def health(db: DatabaseSession):
     db.execute(text('SELECT 1'))
     return {'status': 'ok'}
-
-
-@app.get('/uploads/lost_items/{filename}')
-def serve_lost_image(filename: str, db: DatabaseSession):
-    data, media_type = get_image_bytes(db, filename)
-    return Response(
-        content=data,
-        media_type=media_type,
-        headers={'Cache-Control': 'no-store'},
-    )
-
 
 @app.exception_handler(SQLAlchemyError)
 async def handle_database_error(_request: Request, error: SQLAlchemyError):
@@ -63,6 +54,12 @@ async def handle_database_error(_request: Request, error: SQLAlchemyError):
     if isinstance(error, OperationalError):
         return JSONResponse(status_code=503, content={'detail': 'Database unavailable; please retry'})
     return JSONResponse(status_code=500, content={'detail': 'Unable to complete the database operation'})
+
+@app.get('/uploads/lost_items/{filename}')
+def serve_lost_image(filename: str, db: DatabaseSession):
+    data, media_type = get_image_bytes(db, filename)
+    return Response(content=data, media_type=media_type, headers={'Cache-Control': 'no-store'})
+
 
 @app.get('/')
 def home():

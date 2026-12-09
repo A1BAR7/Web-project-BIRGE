@@ -9,3 +9,7 @@ uploads/lost_items/*
 .env.*
 !.env.example
 .birge-local/
+*.py[cod]
+.coverage
+htmlcov/
+test-results/

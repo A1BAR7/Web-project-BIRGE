@@ -3,7 +3,7 @@ function setNavOpen(open) {
   document.body.classList.toggle('nav-open', open);
   $('#mobileMenu').setAttribute('aria-expanded', String(open));
   $('#navScrim').hidden = !open;
-  if (open) $('.nav-link.active').focus();
+  if (open) ($('.nav-link.active') || $('.nav-link')).focus();
 }
 $('#mobileMenu').addEventListener('click', () => setNavOpen(!document.body.classList.contains('nav-open')));
 $('#navScrim').addEventListener('click', () => setNavOpen(false));
@@ -16,7 +16,7 @@ document.addEventListener('keydown', event => {
     $('#mobileMenu').focus();
   }
   if (event.key === 'Tab') {
-    const nodes = $$('a[href], button', $('#sidebar'));
+    const nodes = $$('a[href], button', $('#sidebar')).filter(node => !node.hidden);
     if (event.shiftKey && document.activeElement === nodes[0]) {
       event.preventDefault(); nodes.at(-1).focus();
     } else if (!event.shiftKey && document.activeElement === nodes.at(-1)) {
@@ -104,23 +104,51 @@ async function choosePublication() {
   const type = await presentAction({title: 'Қай бөлімге жариялайсыз?', choices: [
     {id: 'lost', label: 'Lost & Found — зат жариялау'},
     {id: 'skill', label: 'SkillQos — дағды ұсыну'},
-    {id: 'confess', label: 'Ishimде — анонимді жазба'}
+    {id: 'confess', label: 'Ishimde — анонимді жазба'}
   ]});
   if (type === 'lost' || type === 'skill') openModal(type);
   else if (type === 'confess') { navigate('confess'); $('#confessInput').focus(); }
 }
 
+let campusPickupId;
 function renderHomeMenu() {
   const target = $('#heroMenu');
+  const filters = $('#campusPickup');
+  const places = [...new Map(homeFoodItems.flatMap(item => item.pickup_locations)
+    .filter(place => place.is_active).map(place => [place.id, place])).values()].sort((a, b) => a.floor - b.floor);
+  if (!places.some(place => place.id === campusPickupId)) campusPickupId = places[0]?.id;
+  const pickupMarkup = places.map(place => `<button type="button" data-campus-pickup="${place.id}" aria-pressed="${place.id === campusPickupId}">${icon('map-pin')}${escapeHtml(place.name)}</button>`).join('');
+  if (filters.dataset.markup !== pickupMarkup) {
+    filters.innerHTML = pickupMarkup;
+    filters.dataset.markup = pickupMarkup;
+  }
   if (!homeFoodItems.length) {
-    target.innerHTML = `<p class="board-loading">${foodError ? 'Мәзірді Däm бөлімінде қайта жүктеңіз' : 'Мәзір жүктелуде…'}</p>`;
+    target.innerHTML = `<p class="campus-empty">${foodLoading ? 'Мәзір жүктелуде…' : foodError ? 'Мәзірді Däm бөлімінде қайта жүктеңіз.' : 'Мәзір әзірге бос.'}</p>`;
     return;
   }
-  const candidates = [...homeFoodItems].sort((a, b) => Number(b.image_kind !== 'placeholder') - Number(a.image_kind !== 'placeholder'));
-  const [featured, ...others] = candidates;
-  target.innerHTML = `<button type="button" class="board-feature" data-hero-food="${featured.id}"><span class="board-photo"><img src="${escapeHtml(assetUrl(featured.image_url))}" alt="${escapeHtml(featured.image_alt)}"><small>${foodPhotoLabel(featured.image_kind)}</small></span><span class="board-item-copy"><span><strong>${escapeHtml(featured.name)}</strong><small>${escapeHtml(featured.canteen)}</small></span><b>${formatPrice(featured.price)}</b></span></button>${others.slice(0, 2).map(item => `<button type="button" class="board-row" data-hero-food="${item.id}"><span>${escapeHtml(item.name)}</span><b>${formatPrice(item.price)}</b></button>`).join('')}`;
+  const candidates = homeFoodItems.filter(item => !campusPickupId ||
+    item.pickup_locations.some(place => place.is_active && place.id === campusPickupId))
+    .sort((a, b) => Number(canOrderFood(b)) - Number(canOrderFood(a)) ||
+      Number(b.image_kind !== 'placeholder') - Number(a.image_kind !== 'placeholder') ||
+      Number(a.category === 'Combo') - Number(b.category === 'Combo')).slice(0, 3);
+  target.innerHTML = candidates.length ? candidates.map(item => `<article class="campus-dish">
+    <button type="button" class="campus-dish-detail" data-hero-food="${item.id}">
+      <span class="campus-dish-cover"><img src="${escapeHtml(assetUrl(item.image_url))}" alt="" width="240" height="152" />
+      ${item.image_kind === 'representative' ? '<small>Үлгі фото</small>' : ''}</span>
+      <strong>${escapeHtml(item.name)}</strong>
+    </button><div class="campus-dish-base"><b>${formatPrice(item.price)}</b>
+      <button type="button" class="icon-button" data-add-food="${item.id}" aria-label="${escapeHtml(item.name)} — себетке қосу"
+        ${canOrderFood(item) ? '' : 'disabled'}>${icon('plus')}</button>
+    </div></article>`).join('') : '<p class="campus-empty">Бұл орында тағам әзірге қолжетімсіз.</p>';
   imageFallbacks(target);
 }
+$('#campusPickup').addEventListener('click', event => {
+  const button = event.target.closest('[data-campus-pickup]');
+  if (!button) return;
+  campusPickupId = Number(button.dataset.campusPickup);
+  renderHomeMenu();
+  $(`[data-campus-pickup="${campusPickupId}"]`, $('#campusPickup'))?.focus({preventScroll:true});
+});
 $('#heroMenu').addEventListener('click', event => {
   const item = event.target.closest('[data-hero-food]');
   if (item) showFoodDetail(Number(item.dataset.heroFood));

@@ -1,0 +1,378 @@
+.student-profile,
+.student-edit-dialog,
+.student-card-dialog {
+  --student-navy: var(--brand);
+  --student-paper: var(--surface);
+  --student-ink: var(--text);
+  --student-muted: var(--muted);
+  --student-line: var(--line);
+}
+
+.student-profile {
+  max-width: 740px;
+  margin-inline: auto;
+  color: var(--student-ink);
+}
+.student-profile :focus-visible, .student-edit-dialog :focus-visible, .student-card-dialog :focus-visible {
+  outline-color: var(--focus);
+}
+.student-profile-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.student-profile-title h1 {
+  flex: 1 1 180px;
+  margin: 0;
+  color: var(--brand);
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.student-id-badge {
+  border-radius: 999px;
+  padding: 5px 10px;
+  color: var(--student-navy);
+  background: var(--soft);
+  font-size: .76rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.student-settings, .student-dialog-heading button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--student-navy);
+}
+.student-settings:hover, .student-dialog-heading button:hover { background: var(--soft); }
+.student-profile h2 {
+  margin: 0 0 12px;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  line-height: 1.25;
+  font-weight: 650;
+}
+
+.student-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--sdu-blue);
+  border-radius: var(--radius-card);
+  background: var(--sdu-navy);
+  color: var(--white);
+  box-shadow: var(--shadow);
+}
+.student-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 6%;
+  width: 18%;
+  background: url("/static/images/sdu-card-ornament.svg") repeat-y center top / 100% auto;
+  opacity: .17;
+}
+.student-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -28% -45% -52% 56%;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 12%);
+}
+.student-card-face {
+  display: grid;
+  grid-template-columns: clamp(54px, 17vw, 126px) minmax(0, 1fr) clamp(38px, 12vw, 92px);
+  grid-template-rows: auto auto;
+  gap: 10px 12px;
+  padding: clamp(12px, 3.6vw, 24px);
+  align-items: start;
+}
+.student-portrait {
+  position: relative;
+  grid-area: 1 / 1;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1px solid #edf4fc7a;
+  border-radius: 19%;
+  background: #eeeef7;
+  isolation: isolate;
+}
+.student-portrait .mascot-stage {
+  position: absolute;
+  top: -3%;
+  left: -33%;
+  width: 166%;
+}
+.student-logo {
+  display: block;
+  grid-area: 1 / 3;
+  width: 84%;
+  max-width: 80px;
+  max-height: 78px;
+  justify-self: end;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+.student-card-details {
+  grid-area: 1 / 2 / auto / 4;
+  min-width: 0;
+}
+.student-name {
+  min-height: 28px;
+  max-width: calc(100% - clamp(42px, 13vw, 100px));
+  margin: 0 0 7px;
+  font-size: clamp(1rem, 3.5vw, 1.64rem);
+  line-height: 1.13;
+  font-weight: 780;
+  overflow-wrap: anywhere;
+}
+.student-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 6px 8px;
+  margin: 0 0 8px;
+  font-size: clamp(.71rem, 2.3vw, 1rem);
+}
+.student-fields .student-faculty { grid-column: 1 / -1; padding-right: clamp(40px, 12vw, 94px); }
+.student-fields dt, .student-card-id > span { color: #dad8f2; }
+.student-fields dd { margin: 0; line-height: 1.3; font-weight: 650; overflow-wrap: anywhere; }
+.student-card-id { font-size: clamp(.74rem, 2.3vw, 1rem); overflow-wrap: anywhere; }
+.student-codes {
+  grid-area: 2 / 2 / auto / 4;
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  width: min(100%, 250px);
+  padding: 3px 4px;
+  border-radius: 8px;
+  background: #fff;
+}
+.student-codes[hidden] { display: none; }
+.student-barcode { display: block; width: 0; min-width: 0; flex: 1 1 0; height: 34px; }
+.student-qr { width: 48px; flex: 0 0 auto; }
+.student-qr svg { display: block; width: 100%; height: auto; }
+.student-card-open {
+  position: absolute;
+  inset: 0 0 44px;
+  z-index: 2;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.student-card-open:hover { background: #ffffff07; }
+.student-card-open:focus-visible { outline: 3px solid var(--sdu-orange); outline-offset: -5px; }
+.student-card-edit {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-top: 1px solid #d2e6fa35;
+  background: #e0ecfe15;
+  color: #fff;
+  font-weight: 700;
+  font-size: clamp(.8rem, 2.4vw, .96rem);
+}
+.student-card-edit:hover { background: #e0ecfe2c; }
+.student-card-edit .icon { width: 17px; height: 17px; }
+
+.wardrobe { margin-top: clamp(26px, 5vw, 38px); }
+.mascot-stage { position: relative; aspect-ratio: 1; }
+#wardrobePreview { width: min(100%, 380px); margin: 0 auto 16px; }
+.mascot-stage > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+.mascot-stage > [data-layer="base"] { z-index: 1; }
+.mascot-stage > [data-layer="shoes"] { z-index: 2; }
+.mascot-stage > [data-layer="clothes"] { z-index: 3; }
+.mascot-stage > [data-layer="acc"] { z-index: 4; }
+.mascot-stage > [data-layer="hat"] { z-index: 5; }
+.wardrobe-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.wardrobe-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  min-height: 44px;
+  border: 1px solid var(--student-line);
+  border-radius: 999px;
+  background: var(--student-paper);
+  color: var(--student-ink);
+  font-size: .76rem;
+  font-weight: 600;
+}
+.wardrobe-filters .icon { width: 17px; height: 17px; color: var(--student-navy); }
+.wardrobe-filters button:hover, .wardrobe-grid button:hover { border-color: var(--student-navy); }
+.wardrobe-filters button[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--student-navy);
+  color: var(--student-navy);
+}
+.wardrobe-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.wardrobe-grid > button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 4px 4px 8px;
+  border: 1px solid var(--student-line);
+  border-radius: 12px;
+  background: var(--student-paper);
+  color: var(--student-ink);
+  font-size: clamp(.64rem, 2.3vw, .85rem);
+  line-height: 1.16;
+  overflow-wrap: anywhere;
+}
+.wardrobe-grid > button[hidden] { display: none; }
+.wardrobe-grid > button[aria-pressed="true"] {
+  border-color: var(--student-navy);
+  box-shadow: inset 0 0 0 1px var(--student-navy);
+  background: var(--soft);
+}
+.wardrobe-icon { position: relative; display: block; width: 100%; max-width: 96px; aspect-ratio: 1; overflow: hidden; }
+.wardrobe-icon img { position: absolute; top: var(--thumb-y); left: var(--thumb-x); width: var(--thumb-size); max-width: none; height: auto; }
+.wardrobe-item-name { width: 100%; }
+@media (max-width: 419px) {
+  .wardrobe-item-name { hyphens: auto; }
+}
+.wardrobe-check {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--action-bg);
+  color: var(--action-text);
+}
+.wardrobe-check .icon { width: 12px; height: 12px; }
+[aria-pressed="true"] > .wardrobe-check { display: inline-flex; }
+.student-save {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 20px;
+  padding: 8px 14px;
+  border: 1px solid var(--action-bg);
+  border-radius: var(--radius-control);
+  background: var(--action-bg);
+  color: var(--action-text);
+  font-size: clamp(.94rem, 2.3vw, 1.12rem);
+  font-weight: 720;
+  box-shadow: var(--shadow);
+}
+.student-save:hover { background: var(--action-hover); border-color: var(--action-hover); }
+.student-sync-status { margin: 8px 0 0; color: var(--student-muted); font-size: .83rem; }
+.student-sync-status button { min-height: 36px; padding: 0 6px; color: var(--student-navy); text-decoration: underline; border: 0; background: none; }
+#profileAccount { max-width: 740px; margin: 40px auto 0; }
+#profileAccountTitle { scroll-margin-top: 16px; }
+
+.student-edit-dialog, .student-card-dialog { background: var(--surface); color: var(--student-ink); }
+.student-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.student-dialog-heading h2 { margin: 0; padding: 0; font-size: clamp(1.12rem, 4vw, 1.5rem); line-height: 1.2; }
+.student-dialog-heading button { flex: 0 0 auto; }
+.student-edit-dialog { width: min(480px, calc(100% - 24px)); }
+#studentEditForm { display: grid; gap: 11px; }
+#studentEditForm label { display: grid; gap: 4px; min-width: 0; font-size: .83rem; font-weight: 650; }
+#studentEditForm :is(input, select) {
+  min-height: 44px;
+  min-width: 0;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--input-line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--student-ink);
+  font-size: 1rem;
+}
+.student-form-pair { display: grid; grid-template-columns: minmax(65px, 1fr) minmax(0, 3fr); gap: 10px; }
+.student-form-actions { display: flex; justify-content: end; gap: 8px; }
+.student-form-actions button { margin-top: 6px; min-height: 44px; width: auto; padding: 7px 12px; border-radius: 9px; }
+.student-form-actions button:first-child { border: 1px solid var(--student-line); background: var(--surface); color: var(--student-navy); }
+.student-card-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: clamp(14px, 4vw, 34px);
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+}
+.student-card-dialog[open] { display: flex; flex-direction: column; }
+.student-card-dialog .student-dialog-heading { width: min(100%, 840px); margin-inline: auto; }
+.student-card-dialog .student-card { width: min(100%, 840px); margin: auto; flex-shrink: 0; }
+.student-card-dialog .student-name { font-size: clamp(1.25rem, 5vw, 2.3rem); }
+.student-card-dialog .student-codes { grid-column: 1 / -1; width: min(100%, 560px); margin-top: 8px; padding: 7px; }
+.student-card-dialog .student-barcode { height: clamp(54px, 10vw, 96px); }
+.student-card-dialog .student-qr { width: clamp(72px, 18vw, 148px); }
+.mobile-tabbar { display: none; }
+
+@media (min-width: 520px) {
+  .student-card-face { gap: 10px 20px; }
+  .student-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  .student-fields .student-faculty { padding-right: 95px; }
+  .student-codes { margin-top: -6px; }
+  .student-barcode { height: 36px; }
+  .wardrobe-filters { gap: 8px; margin-bottom: 18px; }
+  .wardrobe-filters button { padding-inline: 12px; font-size: .84rem; }
+  .wardrobe-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .wardrobe-grid > button { padding-inline: 7px; }
+}
+@media (max-width: 760px) {
+  .main-content { padding-bottom: calc(69px + env(safe-area-inset-bottom)); }
+  .mobile-tabbar {
+    position: fixed;
+    z-index: 22;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 5px 2px calc(5px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .mobile-tabbar button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 52px;
+    border: 0;
+    border-radius: var(--radius-control);
+    padding: 0 3px;
+    background: transparent;
+    color: var(--secondary);
+    font-size: clamp(.61rem, 2.65vw, .81rem);
+  }
+  .mobile-tabbar .icon { width: 21px; height: 21px; }
+  .mobile-tabbar button[aria-current="page"] { background: var(--soft); color: var(--brand); font-weight: 650; }
+  html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(75px + env(safe-area-inset-bottom)); }
+}

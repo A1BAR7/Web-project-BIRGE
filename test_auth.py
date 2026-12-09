@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.models import User
+from app.routers import auth
 from app.security import create_access_token, verify_password
 
 client = TestClient(app)
@@ -134,8 +135,12 @@ def test_deleted_user_token_is_rejected(sessions):
 # --- authorization ----------------------------------------------------------------
 
 def test_public_modules_are_readable_without_login():
+    assert client.get('/health').status_code == 200
+    assert client.get('/health').json() == {'status': 'ok'}
     assert client.get('/food').status_code == 200
     assert client.get('/food/10001').status_code == 200
+    assert client.get('/pickup-locations').status_code == 200
+    assert client.get('/restaurants').status_code == 200
     assert client.get('/lost-items').status_code == 200
     assert client.get('/app/').status_code == 200
 
@@ -146,8 +151,11 @@ def test_public_modules_are_readable_without_login():
     ('get', '/skills'), ('post', '/skills'), ('get', '/skills/1'), ('post', '/skills/1/requests'),
     ('get', '/skills/1/requests'), ('get', '/confessions'), ('post', '/confessions'),
     ('get', '/confessions/1'), ('post', '/confessions/1/likes'), ('delete', '/confessions/1'),
+    ('get', '/confessions/1/comments'), ('post', '/confessions/1/comments'),
     ('post', '/food'), ('patch', '/food/10001'), ('delete', '/food/10001'),
-    ('get', '/users'), ('patch', '/users/1'), ('get', '/auth/me'),
+    ('post', '/orders'), ('get', '/orders/me'), ('get', '/orders/1'), ('patch', '/orders/1/cancel'),
+    ('get', '/admin/orders'), ('patch', '/admin/orders/1/status'), ('patch', '/admin/restaurants/1'),
+    ('get', '/users'), ('patch', '/users/1'), ('get', '/auth/me'), ('patch', '/auth/me'), ('post', '/auth/logout'),
 ])
 def test_protected_endpoints_require_token(method, path):
     assert getattr(client, method)(path).status_code == 401
@@ -207,3 +215,36 @@ def test_openapi_declares_bearer_security():
     assert 'security' in schema['paths']['/skills']['get']
     assert 'security' not in schema['paths']['/lost-items']['get']
     assert 'security' not in schema['paths']['/food']['get']
+
+
+def test_logout_revokes_only_the_current_token():
+    assert register().status_code == 201
+    first = bearer(login().json()['access_token'])
+    second = bearer(login().json()['access_token'])
+    result = client.post('/auth/logout', headers=first)
+    assert result.status_code == 204
+    assert result.headers['cache-control'] == 'no-store'
+    assert client.get('/auth/me', headers=first).status_code == 401
+    assert client.get('/auth/me', headers=second).status_code == 200
+
+
+def test_login_rate_limit_and_window(monkeypatch):
+    monkeypatch.setattr(auth, 'login_attempts', {})
+    monkeypatch.setattr(auth, 'LOGIN_LIMIT', 2)
+    monkeypatch.setattr(auth, 'monotonic', lambda: 100)
+    assert register().status_code == 201
+    for name in ('student_1', 'any-user'):
+        assert login(name, 'wrong-password').status_code == 401
+    limited = login()
+    assert limited.status_code == 429 and int(limited.headers['retry-after']) >= 1
+    monkeypatch.setattr(auth, 'monotonic', lambda: 100 + auth.LOGIN_WINDOW)
+    assert login().status_code == 200
+
+
+def test_profile_update_requires_auth_and_preserves_role(alice, bob):
+    response = client.patch('/auth/me', json={'username': 'Updated_Name'}, headers=alice[0])
+    assert response.status_code == 200 and response.json()['username'] == 'updated_name'
+    assert response.json()['role'] == 'user'
+    assert client.patch('/auth/me', json={'username': 'bob'}, headers=alice[0]).status_code == 409
+    assert client.patch('/auth/me', json={'username': 'bob', 'role':'admin'}, headers=alice[0]).status_code == 422
+    assert client.patch('/auth/me', json={'username': 'guest'}).status_code == 401

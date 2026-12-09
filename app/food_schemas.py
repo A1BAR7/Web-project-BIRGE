@@ -1,19 +1,24 @@
 from datetime import datetime, timezone
-from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, field_validator
-from app.schemas import StoredText
+from decimal import Decimal
+from typing import Annotated, Literal
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
+from app.order_schemas import PickupLocationRead, RestaurantRead
+from app.schemas import ActorId, StoredText
+
+FoodPrice = Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=2)]
 
 
 class FoodCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
     name: StoredText = Field(min_length=1, max_length=100)
     description: StoredText = Field(default='', max_length=1000)
-    price: float = Field(gt=0, allow_inf_nan=False)
+    price: FoodPrice
     currency: Literal['KZT'] = 'KZT'
     category: StoredText = Field(min_length=1, max_length=80)
     canteen: StoredText = Field(min_length=1, max_length=100)
     image_url: StoredText = '/static/images/food/placeholder.svg'
     available: bool = True
+    pickup_location_ids: list[ActorId] | None = Field(None, max_length=20)
 
     @field_validator('image_url')
     @classmethod
@@ -26,7 +31,7 @@ class FoodCreate(BaseModel):
 class FoodUpdate(FoodCreate):
     name: StoredText | None = Field(default=None, min_length=1, max_length=100)
     description: StoredText | None = Field(default=None, max_length=1000)
-    price: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    price: FoodPrice | None = None
     currency: Literal['KZT'] | None = None
     category: StoredText | None = Field(default=None, min_length=1, max_length=80)
     canteen: StoredText | None = Field(default=None, min_length=1, max_length=100)
@@ -42,6 +47,13 @@ class FoodRead(FoodCreate):
     image_alt: str
     image_credit: str = ''
     image_source: str = ''
+    restaurant: RestaurantRead
+    pickup_locations: list[PickupLocationRead]
+
+    @field_serializer('price', when_used='json')
+    def serialize_price(self, value):
+        # Preserve the original menu JSON contract. Order calculations use Decimal.
+        return float(value)
 
     @field_validator('created_at')
     @classmethod
