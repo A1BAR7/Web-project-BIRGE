@@ -2,11 +2,14 @@
 
 ## Supplied menu photographs
 
-The ten JPG files are copied unchanged from the project’s `Photo/` folder.
-See README.md for the exact filename-to-dish mapping and credits.json for provenance.
-The user confirmed matching by filename even where pictured contents, portions,
-or advertised prices differ from menu data. No public license is asserted.
-The logo at `/static/images/logo.jpg` is copied unchanged from `Photo/Logo.jpg`.
+Five menu images (Kapsalon, Margherita, Pepperoni, pide and hot dog) were supplied
+in `New photos.zip`. The original project photos remain for the other dishes.
+See `credits.json` for file-by-file provenance. The new designs are illustrative.
+For example, the pide illustration shows cheese while the menu lists chicken.
+Use the menu item’s name and price when ordering. No public license is asserted.
+
+The BIRGE logos at `/static/images/logo.jpg` and `/static/images/logo-dark.jpg`
+come from the light and dark versions in the same archive.
 
 ## Older representative assets
 

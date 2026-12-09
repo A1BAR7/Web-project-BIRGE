@@ -48,44 +48,44 @@
     "changes": "Original file copied unchanged; displayed with CSS cropping"
   },
   "pizza-margherita.jpg": {
-    "kind": "authentic",
+    "kind": "representative",
     "alt": "Пицца Маргарита",
-    "credit": "Жобаға берілген фото",
-    "source": "Photo/маргарита.jpg",
+    "credit": "Жобаға берілген жаңа сурет",
+    "source": "New photos.zip / маргарита.jpeg",
     "license": "User-provided asset; no public license asserted",
-    "changes": "Original file copied unchanged; displayed with CSS cropping"
+    "changes": "Resized for the web and encoded as JPEG"
   },
   "pizza-pepperoni.jpg": {
-    "kind": "authentic",
+    "kind": "representative",
     "alt": "Пицца Пепперони",
-    "credit": "Жобаға берілген фото",
-    "source": "Photo/пепперони.jpg",
+    "credit": "Жобаға берілген жаңа сурет",
+    "source": "New photos.zip / пепперони.jpeg",
     "license": "User-provided asset; no public license asserted",
-    "changes": "Original file copied unchanged; displayed with CSS cropping"
+    "changes": "Resized for the web and encoded as JPEG"
   },
   "chicken-pide.jpg": {
-    "kind": "authentic",
-    "alt": "Пиде тауық етімен",
-    "credit": "Жобаға берілген фото",
-    "source": "Photo/пиде.jpg",
+    "kind": "representative",
+    "alt": "Ірімшікті пиде — үлгі сурет",
+    "credit": "Жобаға берілген жаңа сурет",
+    "source": "New photos.zip / пиде.jpeg",
     "license": "User-provided asset; no public license asserted",
-    "changes": "Original file copied unchanged; displayed with CSS cropping"
+    "changes": "Resized for the web and encoded as JPEG"
   },
   "hot-dog.jpg": {
-    "kind": "authentic",
-    "alt": "Хот-дог",
-    "credit": "Жобаға берілген фото",
-    "source": "Photo/хот-дог.jpg",
+    "kind": "representative",
+    "alt": "Жүгері қосылған хот-дог — үлгі сурет",
+    "credit": "Жобаға берілген жаңа сурет",
+    "source": "New photos.zip / хот-дог.jpeg",
     "license": "User-provided asset; no public license asserted",
-    "changes": "Original file copied unchanged; displayed with CSS cropping"
+    "changes": "Resized for the web and encoded as JPEG"
   },
   "kapsalon.jpg": {
-    "kind": "authentic",
+    "kind": "representative",
     "alt": "Капсалон",
-    "credit": "Жобаға берілген фото",
-    "source": "Photo/капсолон.jpg",
+    "credit": "Жобаға берілген жаңа сурет",
+    "source": "New photos.zip / капсалон.jpeg",
     "license": "User-provided asset; no public license asserted",
-    "changes": "Original file copied unchanged; displayed with CSS cropping"
+    "changes": "Resized for the web and encoded as JPEG"
   },
   "guyru-lagman.jpg": {
     "kind": "authentic",

@@ -30,7 +30,7 @@ def test_upgrade_removes_only_provable_orphans_and_preserves_children(database_e
         assert db.execute(text('SELECT id FROM lost_item_images')).scalars().all() == ['valid_image']
         assert db.execute(text('SELECT post_id, user_id FROM confession_likes')).all() == [(1, 1)]
         assert db.execute(text('SELECT count(*) FROM food_items')).scalar_one() == 10
-        assert db.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0012'
+        assert db.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0013'
     with database_engine.connect() as db:
         with pytest.raises(IntegrityError):
             db.execute(text("""INSERT INTO confessions (id, text, author_id)

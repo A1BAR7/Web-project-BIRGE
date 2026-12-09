@@ -12,12 +12,13 @@
   <link rel="stylesheet" href="./notifications.css" />
   <link rel="stylesheet" href="./profile.css" />
   <link rel="stylesheet" href="./chat.css" />
+  <link rel="stylesheet" href="./campus.css" />
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Мазмұнға өту</a>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" data-go="home" aria-label="BIRGE — басты бет"><img class="brand-logo" src="/static/images/logo.jpg" width="40" height="40" alt="" /><span>BIRGE</span></a>
+      <a class="brand" href="#" data-go="home" aria-label="BIRGE — басты бет"><span class="birge-mark"><img src="/static/images/logo.jpg" width="40" height="40" alt="" /><img class="birge-mark-dark" src="/static/images/logo-dark.jpg" width="40" height="40" alt="" /></span><span>BIRGE</span></a>
       <div class="campus-label">SDU студенттеріне</div>
       <nav class="nav-menu" aria-label="Негізгі навигация">
         <button class="nav-link active" data-page="home" aria-current="page"><span data-icon="house"></span><span>Basty bet</span></button>
@@ -30,6 +31,10 @@
         <button class="nav-link" data-page="admin" id="adminNavigation" hidden><span data-icon="utensils"></span><span>Basqaru</span></button>
       </nav>
       <div class="sidebar-bottom">
+        <div class="campus-drawer-actions">
+          <button type="button" class="outline-button" data-campus-action="themeToggle">Тақырыпты ауыстыру</button>
+          <button type="button" class="outline-button" data-campus-action="quickAdd">Жариялау</button>
+        </div>
         <div class="sidebar-card"><strong>Бірге болған жақсы</strong><p>Бір кампус. Ортақ мүмкіндіктер.</p></div>
         <button class="profile-mini" id="profileButton"><span class="avatar">B</span><span><b>Қонақ студент</b><small>SDU University</small></span><span data-icon="chevron-down"></span></button>
       </div>
@@ -38,7 +43,15 @@
     <main class="main-content" id="mainContent" tabindex="-1">
       <header class="topbar">
         <div class="mobile-header"><button class="icon-button" id="mobileMenu" aria-label="Мәзір" aria-controls="sidebar" aria-expanded="false"><span data-icon="menu"></span></button></div>
-        <a class="header-brand" href="#" data-go="home" aria-label="BIRGE — басты бет"><img class="brand-logo" src="/static/images/logo.jpg" width="40" height="40" alt="" /><span>BIRGE</span></a>
+        <a class="header-brand campus-brand" href="#" data-go="home" aria-label="BIRGE — SDU University, басты бет">
+          <span class="birge-mark"><img src="/static/images/logo.jpg" width="34" height="34" alt="" /><img class="birge-mark-dark" src="/static/images/logo-dark.jpg" width="34" height="34" alt="" /></span><span class="campus-brand-name">BIRGE</span><span class="campus-wordmark"><img src="/static/images/sdu-campus-logo.png" width="760" height="121" alt="SDU University" /></span>
+        </a>
+        <nav class="campus-top-links" aria-label="Жылдам өту">
+          <button type="button" data-go="home" aria-current="page">Basty bet</button>
+          <button type="button" data-go="food">Däm</button>
+          <button type="button" data-go="academic">Oqu</button>
+          <button type="button" data-campus-moodle>Moodle</button>
+        </nav>
         <div class="breadcrumb"><span>SDU University</span><span class="crumb-dot" aria-hidden="true">/</span><b id="crumbCurrent">Basty bet</b></div>
         <div class="top-actions">
           <button class="icon-button cart-button" id="cartButton" aria-label="Себет" title="Себет"><span data-icon="shopping-cart"></span><span id="cartCount" hidden></span></button>
@@ -53,14 +66,45 @@
             </section>
           </div>
           <button class="primary-button small" id="quickAdd"><span data-icon="plus"></span><span>Жариялау</span></button>
+          <button type="button" class="icon-button campus-profile-link" data-go="profile" aria-label="Жеке парақша"><span data-icon="circle-user"></span></button>
         </div>
       </header>
 
       <section class="page active" id="page-home" aria-label="Басты бет">
-        <div class="hero">
-          <div class="hero-copy"><div class="eyebrow"><span class="together-mark" aria-hidden="true"></span>SDU кампус қауымдастығы</div><h1>Күнделікті кампус өмірі — бірге</h1><p>Асхана мәзірін қара, жоғалған затыңды тап, білгеніңмен бөліс.</p><button class="hero-button" data-go="food">Асхана мәзірін көру <span data-icon="arrow-right"></span></button><span class="hero-caption">Däm · Lost & Found · SkillQos · Ishimde</span></div>
-          <div class="campus-board"><div class="board-heading"><span>Кампус мәзірі</span><span>Däm</span></div><div id="heroMenu" aria-live="polite"><p class="board-loading">Мәзір жүктелуде…</p></div></div>
+        <div class="campus-hero">
+          <img class="campus-photo" src="/static/images/sdu-campus-winter.webp" width="1700" height="721" alt="Қар басқан SDU University кампусы" fetchpriority="high" />
+          <div class="campus-welcome">
+            <p>SDU кампус қауымдастығы</p>
+            <h1>BIRGE-ге қош келдіңіз</h1>
+            <p>Кампус мәзірі, оқу және студенттік өмір.</p>
+          </div>
         </div>
+        <div class="campus-dashboard">
+          <section class="content-panel campus-meals" aria-labelledby="campusMealsTitle">
+            <div class="campus-panel-heading">
+              <div><h2 id="campusMealsTitle">Тағамға тапсырыс беру</h2><p>Кампус асханасынан тағам таңдап, ыңғайлы жерден алып кетіңіз.</p></div>
+              <button type="button" class="icon-button" data-go="food" aria-label="Däm мәзіріне өту"><span data-icon="arrow-right"></span></button>
+            </div>
+            <div id="campusPickup" class="segmented campus-pickup" aria-label="Алып кету орны"></div>
+            <div id="heroMenu" aria-live="polite"><p>Мәзір жүктелуде…</p></div>
+          </section>
+          <section class="content-panel campus-deadlines" aria-labelledby="campusDeadlinesTitle">
+            <div class="campus-panel-heading">
+              <div><h2 id="campusDeadlinesTitle">Алдағы мерзімдер</h2><p>Moodle-дегі тапсырмалар мен тестілер.</p></div>
+              <button type="button" class="icon-button" data-campus-ac="deadlines" aria-label="Барлық мерзімдерді көру"><span data-icon="arrow-right"></span></button>
+            </div>
+            <div id="campusDeadlines" aria-live="polite"></div>
+          </section>
+        </div>
+        <section class="content-panel campus-academic" aria-labelledby="campusAcademicTitle">
+          <div class="campus-panel-heading"><div><h2 id="campusAcademicTitle">Оқу сервистері</h2><p>Курстарға, күнтізбеге және Moodle-ге жылдам өтіңіз.</p></div></div>
+          <div class="campus-shortcuts">
+            <button type="button" data-campus-moodle><span data-icon="graduation-cap"></span><span><strong>Moodle</strong><small>Тіркелгі және синхрондау</small></span><span data-icon="arrow-right"></span></button>
+            <button type="button" data-campus-ac="calendar"><span data-icon="calendar-days"></span><span><strong>Кесте</strong><small>Оқу күнтізбесі</small></span><span data-icon="arrow-right"></span></button>
+            <button type="button" data-campus-ac="courses"><span data-icon="book-open"></span><span><strong>Курстар</strong><small>Пәндер мен тапсырмалар</small></span><span data-icon="arrow-right"></span></button>
+            <button type="button" data-campus-ac="announcements"><span data-icon="bell"></span><span><strong>Хабарландырулар</strong><small>Оқытушылар жаңалықтары</small></span><span data-icon="arrow-right"></span></button>
+          </div>
+        </section>
         <div class="welcome-row"><div><div class="section-kicker">Кампус сервистері</div><h2>Бүгін не істейміз?</h2></div><span class="date-chip" id="todayDate">SDU Campus</span></div>
         <div class="feature-grid">
           <article class="feature-card food-feature" data-go="food"><div class="feature-top"><span class="feature-icon" data-icon="utensils"></span><span class="feature-number">01</span></div><div><h3>Däm</h3><p>Асхананы таңда, мәзір мен бағаларды салыстыр.</p></div><span class="feature-link">Мәзірді көру <span data-icon="arrow-up-right"></span></span></article>
@@ -344,5 +388,6 @@
   <script src="./vendor/jsbarcode-code128.min.js"></script>
   <script src="./profile.js"></script>
   <script src="./chat.js"></script>
+  <script src="./campus.js"></script>
 </body>
 </html>
