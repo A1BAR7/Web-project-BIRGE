@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     rootDir: .
-    buildCommand: pip install -r requirements.txt
+    buildCommand: sh scripts/build_render.sh
     startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
@@ -19,4 +19,14 @@ services:
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
         value: "30"
       - key: CORS_ORIGINS
+        sync: false
+      - key: MOODLE_TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: BIRGE_VAPID_PRIVATE_KEY
+        sync: false
+      - key: BIRGE_VAPID_SUBJECT
+        value: https://birge-xi.vercel.app/
+      - key: BIRGE_RUN_ACADEMIC_WORKER
+        value: "1"
+      - key: GEMINI_API_KEY
         sync: false

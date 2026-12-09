@@ -388,7 +388,9 @@ The [public site](https://birge-xi.vercel.app/app/) serves the frontend from Ver
 
 The production database's `0003` adds image storage. The next revision checks ownership before adding foreign keys. If a legacy row has no corresponding user, the upgrade stops before changing or deleting data. Review any such rows before retrying.
 
-Configure Moodle encryption and Gemini in Render's environment. The public chat also needs an SDU knowledge index readable at `SDU_KNOWLEDGE_PATH`. Generate it with `python -m scripts.index_sdu` and update it when public source data changes. The application serves locally synced Moodle records without sending them to Gemini.
+Set `MOODLE_TOKEN_ENCRYPTION_KEY`, `BIRGE_VAPID_PRIVATE_KEY`, `BIRGE_VAPID_SUBJECT` and `GEMINI_API_KEY` in Render's environment. Keep the Moodle and VAPID keys stable across redeploys. Use `sh scripts/build_render.sh` as the Render build command. With Gemini configured, a build refreshes the public SDU index and bundles it with the application. Moodle records are handled inside BIRGE.
+
+Set `BIRGE_RUN_ACADEMIC_WORKER=1` to run the existing Moodle, reminder and push queues alongside FastAPI. On Render Free, these jobs pause while the service sleeps. Keep this setting off when a separate worker is running the same jobs.
 
 ## Preparation for Future AWS Linux Deployment
 

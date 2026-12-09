@@ -1,5 +1,9 @@
+import asyncio
+from contextlib import asynccontextmanager
+import logging
 import os
 from pathlib import Path
+from threading import Event, Thread
 from dotenv import load_dotenv
 from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI, Request, Response
@@ -7,12 +11,35 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DataError, IntegrityError, OperationalError, SQLAlchemyError
 from sqlalchemy import text
-from app.database import DatabaseSession
+from app.database import DatabaseSession, session_factory
 from app.routers import academic, auth, chat, lost, skills, confessions, food, orders, moodle, notifications, profile
 from app.services.lost_images import get_image_bytes
 
-app = FastAPI(title='BIRGE Campus Community API',version='1.1.0',description='REST API for Lost & Found, Däm, SkillQos, and Ishimде')
 load_dotenv(Path(__file__).resolve().parents[1] / '.env')
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    if os.getenv('BIRGE_RUN_ACADEMIC_WORKER') != '1':
+        yield
+        return
+
+    from scripts.run_academic_jobs import watch
+
+    stop = Event()
+    worker = Thread(target=watch, args=(session_factory(), stop),
+                    name='birge-academic-worker', daemon=True)
+    worker.start()
+    logging.getLogger('uvicorn.error').info('Academic worker started.')
+    try:
+        yield
+    finally:
+        stop.set()
+        await asyncio.to_thread(worker.join, 10)
+
+
+app = FastAPI(title='BIRGE Campus Community API',version='1.1.0',description='REST API for Lost & Found, Däm, SkillQos, and Ishimде',
+              lifespan=lifespan)
 origins = [origin.strip() for origin in os.getenv('CORS_ORIGINS', '').split(',') if origin.strip()]
 if origins:
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=['*'], allow_headers=['*'])
