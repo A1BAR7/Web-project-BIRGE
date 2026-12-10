@@ -44,13 +44,11 @@
       <header class="topbar">
         <div class="mobile-header"><button class="icon-button" id="mobileMenu" aria-label="Мәзір" aria-controls="sidebar" aria-expanded="false"><span data-icon="menu"></span></button></div>
         <a class="header-brand campus-brand" href="#" data-go="home" aria-label="BIRGE — SDU University, басты бет">
-          <span class="birge-mark"><img src="/static/images/logo.jpg" width="34" height="34" alt="" /><img class="birge-mark-dark" src="/static/images/logo-dark.jpg" width="34" height="34" alt="" /></span><span class="campus-brand-name">BIRGE</span><span class="campus-wordmark"><img src="/static/images/sdu-campus-logo.png" width="760" height="121" alt="SDU University" /></span>
+          <span class="birge-mark"><img src="/static/images/logo.jpg" width="34" height="34" alt="" /><img class="birge-mark-dark" src="/static/images/logo-dark.jpg" width="34" height="34" alt="" /></span><span class="campus-wordmark"><img src="/static/images/sdu-campus-logo.png" width="760" height="121" alt="SDU University" /></span>
         </a>
         <nav class="campus-top-links" aria-label="Жылдам өту">
-          <button type="button" data-go="home" aria-current="page">Basty bet</button>
-          <button type="button" data-go="food">Däm</button>
+          <button type="button" data-go="orders">Tapsyrystarum</button>
           <button type="button" data-go="academic">Oqu</button>
-          <button type="button" data-campus-moodle>Moodle</button>
         </nav>
         <div class="breadcrumb"><span>SDU University</span><span class="crumb-dot" aria-hidden="true">/</span><b id="crumbCurrent">Basty bet</b></div>
         <div class="top-actions">
@@ -82,10 +80,10 @@
         <div class="campus-dashboard">
           <section class="content-panel campus-meals" aria-labelledby="campusMealsTitle">
             <div class="campus-panel-heading">
-              <div><h2 id="campusMealsTitle">Тағамға тапсырыс беру</h2><p>Кампус асханасынан тағам таңдап, ыңғайлы жерден алып кетіңіз.</p></div>
+              <div><h2 id="campusMealsTitle">Тағамға тапсырыс беру</h2><p>Кампус асханасы мен мейрамхана мәзірінен тағам таңдаңыз.</p></div>
               <button type="button" class="icon-button" data-go="food" aria-label="Däm мәзіріне өту"><span data-icon="arrow-right"></span></button>
             </div>
-            <div id="campusPickup" class="segmented campus-pickup" aria-label="Алып кету орны"></div>
+            <div id="campusPickup" class="segmented campus-pickup" aria-label="Асхана немесе мейрамхана"></div>
             <div id="heroMenu" aria-live="polite"><p>Мәзір жүктелуде…</p></div>
           </section>
           <section class="content-panel campus-deadlines" aria-labelledby="campusDeadlinesTitle">
@@ -230,10 +228,11 @@
       </section>
 
       <section class="page" id="page-admin" aria-labelledby="adminHeading">
-        <div class="page-heading"><div><h1 id="adminHeading">Däm басқару</h1></div></div>
+        <div class="page-heading"><div><h1 id="adminHeading">BIRGE басқару</h1></div></div>
         <div class="dialog-actions admin-tabs" aria-label="Әкімші бөлімдері">
           <button class="outline-button" type="button" id="adminOrdersTab" aria-pressed="true">Тапсырыстар</button>
           <button class="outline-button" type="button" id="adminMenuTab" aria-pressed="false">Мәзір және жұмыс уақыты</button>
+          <button class="outline-button" type="button" id="adminModerationTab" aria-pressed="false">Жарияланымдар</button>
         </div>
         <div id="adminOrdersPanel">
           <div class="order-stats" id="orderStats" aria-label="Тапсырыс статистикасы"></div>
@@ -254,6 +253,14 @@
           <p id="adminMenuMessage" role="status"></p>
           <div class="order-list" id="adminMenuList"></div>
         </div>
+        <section id="adminModerationPanel" hidden aria-label="Жарияланымдарды басқару">
+          <label class="order-field">Бөлім<select id="moderationSource">
+            <option value="confessions">Ishimde</option><option value="lost-items">Lost &amp; Found</option>
+            <option value="skills">SkillQos</option>
+          </select></label>
+          <p id="moderationStatus" role="status"></p>
+          <div class="order-list" id="moderationList"></div>
+        </section>
       </section>
 
       <section class="page" id="page-lost" aria-label="Lost & Found">
@@ -292,16 +299,15 @@
         <p class="student-name" data-card-field="full_name"></p>
         <dl class="student-fields">
           <div class="student-faculty"><dt>Мектеп</dt><dd data-card-field="faculty"></dd></div>
-          <div><dt>Курс</dt><dd data-card-field="year"></dd></div>
           <div><dt>Мамандық</dt><dd data-card-field="major"></dd></div>
+          <div><dt>Курс</dt><dd data-card-field="year"></dd></div>
+          <div><dt>Instagram</dt><dd><a class="student-instagram" data-card-field="instagram" target="_blank" rel="noopener noreferrer"></a></dd></div>
           <div><dt>Телефон</dt><dd data-card-field="phone"></dd></div>
-          <div><dt>Instagram</dt><dd data-card-field="instagram"></dd></div>
         </dl>
         <div class="student-card-id"><span>ID</span> <strong data-card-field="student_id"></strong></div>
       </div>
       <div class="student-codes" hidden>
-        <svg class="student-barcode" role="img" aria-label="Студент ID-інің штрихкоды"></svg>
-        <div class="student-qr" role="img" aria-label="Студент ID-інің QR коды"></div>
+        <a class="student-qr" target="_blank" rel="noopener noreferrer" aria-label="Instagram парақшасын ашу"></a>
       </div>
     </div>
   </template>
@@ -385,7 +391,6 @@
   <script src="./academic.js"></script>
   <script src="./notifications.js"></script>
   <script src="./vendor/qrcode-generator.js"></script>
-  <script src="./vendor/jsbarcode-code128.min.js"></script>
   <script src="./profile.js"></script>
   <script src="./chat.js"></script>
   <script src="./campus.js"></script>

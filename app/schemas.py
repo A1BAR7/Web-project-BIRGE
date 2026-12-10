@@ -56,10 +56,25 @@ class SkillUpdate(BaseModel):
     detail: StoredText | None = Field(default=None,min_length=5,max_length=500)
     exchange: StoredText | None = Field(default=None,min_length=2,max_length=120)
 
+class SocialContact(BaseModel):
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+
+    platform: Literal['telegram', 'instagram']
+    handle: str = Field(pattern=r'^@?[A-Za-z0-9_.]{1,30}$')
+
+    @property
+    def url(self):
+        handle = self.handle.removeprefix('@')
+        host = 't.me' if self.platform == 'telegram' else 'www.instagram.com'
+        return f'https://{host}/{handle}'
+
+
 class RequestCreate(BaseModel):
     message: StoredText = Field(min_length=3,max_length=300)
+    contact: SocialContact | None = None
 
-class RequestRead(RequestCreate):
+class RequestRead(BaseModel):
+    message: StoredText
     model_config = ConfigDict(from_attributes=True)
     id: int
     applicant_id: ActorId

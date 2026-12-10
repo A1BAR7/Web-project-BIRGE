@@ -340,7 +340,7 @@ Because real-time restaurant hours and floor-level kitchen availability are not 
 - The profile stays linked to the signed-in BIRGE account. `GET /api/profile` returns its card and saved outfit. `PUT /api/profile` updates the supplied card fields or outfit. Migration `0011` adds the profile table.
 - BIRGE keeps saved card data and the mascot outfit in the database. With the standard Windows launcher and its bundled PostgreSQL, the database stays on disk in `.birge-local/data` between restarts. Reopen BIRGE through `start.bat` and sign in to the same account.
 - BIRGE also caches the profile per signed-in account in the current browser. Edits made during a profile API outage are sent again when the connection returns, when the profile opens again, or when the user selects **Қайталап көру**.
-- Both the QR code and the Code 128 barcode contain the entered student ID. They are rendered locally with [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) and [JsBarcode 3.12.3](https://github.com/lindell/JsBarcode). The [SDU logo](https://sdu.edu.kz/en/about-us-3/) is also served locally.
+- The student ID is displayed on the card. When an Instagram handle is saved, the card shows a clickable link and a QR code for the same profile. The code is generated locally with [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator). The [SDU logo](https://sdu.edu.kz/en/about-us-3/) is also served locally.
 - The 15 wardrobe items and the base mascot use the same transparent 1000 × 1000 canvas in `static/images/mascot/`. Older saved outfits with headphones load with that accessory removed.
 
 ## SDU барысы

@@ -2,7 +2,8 @@
 from pathlib import Path
 from fastapi import HTTPException
 from sqlalchemy import func, select
-from app.models import FoodItem, OrderItem, PickupLocation, Restaurant
+from app.models import FoodItem, FoodPhoto, OrderItem, PickupLocation, Restaurant
+from app.services.lost_images import MAX_BYTES, validate_content
 from app.services.core import get_or_404, list_records
 
 FOOD_IMAGES = Path(__file__).resolve().parents[2] / 'static/images/food'
@@ -45,19 +46,27 @@ def list_food(db, canteen, category, search, min_price, max_price):
             and (not search or search.casefold() in item.name.casefold())]
 
 
-def create_food(db, body):
+def create_food(db, body, photo=None):
     item = FoodItem()
-    save_food(db, item, body.model_dump(exclude_unset=True), defaults=body.model_dump())
+    save_food(db, item, body.model_dump(exclude_unset=True), defaults=body.model_dump(), photo=photo)
     return item
 
 
-def update_food(db, food_id, body):
+def update_food(db, food_id, body, photo=None):
     item = get_or_404(db, FoodItem, food_id, lock=True)
-    save_food(db, item, body.model_dump(exclude_unset=True))
+    save_food(db, item, body.model_dump(exclude_unset=True), photo=photo)
     return item
 
 
-def save_food(db, item, changes, *, defaults=None):
+def uploaded_photo(file):
+    data = file.file.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise HTTPException(413, 'The photo exceeds 5 MB')
+    _, mime = validate_content(data, file)
+    return mime, data
+
+
+def save_food(db, item, changes, *, defaults=None, photo=None):
     if any(value is None for value in changes.values()):
         raise HTTPException(422, 'Fields cannot be null')
     pickup_ids = changes.pop('pickup_location_ids', None)
@@ -86,9 +95,23 @@ def save_food(db, item, changes, *, defaults=None):
         setattr(item, field, value)
     if item.available and item.restaurant.fulfillment_type == 'pickup' and not item.pickup_locations:
         raise HTTPException(422, 'Available university food needs at least one pickup location')
-    for field, value in image_metadata(item.image_url, item.name).items():
-        setattr(item, field, value)
     db.add(item)
+    if photo:
+        item.image_kind, item.image_alt = 'authentic', item.name
+        item.image_credit = item.image_source = ''
+        db.flush()
+        mime, data = photo
+        db.merge(FoodPhoto(food_id=item.id, content_type=mime, data=data))
+        item.image_url = f'/food/{item.id}/photo'
+    elif (item.image_url or '').startswith('/food/'):
+        item.image_alt = item.name
+    else:
+        if item.id is not None and 'image_url' in changes:
+            existing = db.get(FoodPhoto, item.id)
+            if existing is not None:
+                db.delete(existing)
+        for field, value in image_metadata(item.image_url, item.name).items():
+            setattr(item, field, value)
     db.commit()
 
 

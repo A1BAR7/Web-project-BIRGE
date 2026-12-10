@@ -5,7 +5,8 @@ from fastapi import APIRouter, File, HTTPException, Query, Response, UploadFile
 from app.database import DatabaseSession
 from app.models import LostItem
 from app.dependencies import CurrentUser
-from app.schemas import LostCreate, LostRead, LostUpdate
+from app.schemas import LostCreate, LostRead, LostUpdate, SocialContact
+from app.services.notifications import notify
 from app.services import lost_images
 from app.services.core import apply_update, create, get_or_404, list_records, owner_only
 
@@ -57,6 +58,17 @@ def resolve_item(item_id: int, db: DatabaseSession, user: CurrentUser):
     item.resolved = True
     db.commit()
     return item
+
+
+@router.post('/{item_id}/contact', status_code=204)
+def contact_owner(item_id: int, body: SocialContact, db: DatabaseSession, user: CurrentUser):
+    item = get_or_404(db, LostItem, item_id, lock=True)
+    if item.resolved or item.status != 'lost' or item.owner_id == user.id:
+        raise HTTPException(409, 'Contact is unavailable for this item')
+    notify(db, item.owner_id, 'lost_contact', f'lost_contact:{item.id}:{user.id}',
+           'Lost & Found · Байланыс сұрауы', item.name, f'lost-{item.id}', body.url)
+    db.commit()
+    return Response(status_code=204)
 
 
 @router.delete('/{item_id}', status_code=204)

@@ -516,19 +516,61 @@ adminOrdersRoot.addEventListener('click',async event=>{
   await fetchAdminOrders();
 });
 
-function showAdminTab(menu){
-  $('#adminOrdersTab').setAttribute('aria-pressed',String(!menu));
-  $('#adminMenuTab').setAttribute('aria-pressed',String(menu));
-  $('#adminOrdersPanel').hidden=menu;
-  $('#adminMenuPanel').hidden=!menu;
-  if(menu)fetchAdminMenu();
-  else{
+function showAdminTab(tab){
+  for(const [name,id] of [['orders','Orders'],['menu','Menu'],['moderation','Moderation']]){
+    $('#admin'+id+'Tab').setAttribute('aria-pressed',String(tab===name));
+    $('#admin'+id+'Panel').hidden=tab!==name;
+  }
+  if(tab==='menu')fetchAdminMenu();
+  if(tab==='moderation')loadModeration();
+  if(tab==='orders'){
     fetchProviders().catch(showError);
     fetchAdminOrders();
   }
 }
-$('#adminOrdersTab').onclick=()=>showAdminTab(false);
-$('#adminMenuTab').onclick=()=>showAdminTab(true);
+$('#adminOrdersTab').onclick=()=>showAdminTab('orders');
+$('#adminMenuTab').onclick=()=>showAdminTab('menu');
+$('#adminModerationTab').onclick=()=>showAdminTab('moderation');
+
+const moderationSource=$('#moderationSource'), moderationList=$('#moderationList');
+let moderationVersion=0;
+async function loadModeration(){
+  if(ME?.role!=='admin')return;
+  const selected=moderationSource.value, userId=ME.id, version=++moderationVersion;
+  if(!['confessions','lost-items','skills'].includes(selected))return;
+  const status=$('#moderationStatus');
+  status.textContent='Жүктелуде…';
+  moderationList.replaceChildren();
+  try{
+    const items=await api('/'+selected);
+    if(version!==moderationVersion||ME?.id!==userId)return;
+    status.textContent=items.length?'':'Жарияланымдар жоқ.';
+    moderationList.innerHTML=items.map(item=>`<article class="order-card menu-admin-row">
+      <p>${escapeHtml(item.name||item.text)}</p>
+      <button class="outline-button danger-button" type="button" data-moderate-id="${item.id}">Өшіру</button>
+    </article>`).join('');
+  }catch(error){
+    if(version===moderationVersion&&ME?.id===userId)orderError(status,error,loadModeration);
+  }
+}
+moderationSource.onchange=loadModeration;
+moderationList.onclick=async event=>{
+  const button=event.target.closest('[data-moderate-id]');
+  if(!button||ME?.role!=='admin')return;
+  const source=moderationSource.value;
+  if(!['confessions','lost-items','skills'].includes(source))return;
+  if(!await askConfirm('Осы жарияланымды өшіру керек пе?','Өшіру',true))return;
+  await withButton(button,async()=>{
+    await api('/'+source+'/'+button.dataset.moderateId,{method:'DELETE'});
+    await Promise.all([loadModeration(),loadBackend()]);
+    toast('Жарияланым өшірілді');
+  });
+};
+document.addEventListener('birge:session',()=>{
+  moderationVersion++;
+  moderationList.replaceChildren();
+  $('#moderationStatus').textContent='';
+});
 
 async function fetchAdminMenu(){
   if(ME?.role!=='admin')return;
@@ -566,7 +608,8 @@ function foodEditor(item){
       <label class="order-field">Санат<input name="category" maxlength="80" required value="${escapeHtml(item?.category||'')}"></label>
       <label class="order-field">Бағасы (₸)<input name="price" type="number" min="0.01" max="99999999.99" step="0.01" required value="${item?.price??''}"></label>
       <label class="order-field">Сипаттама<textarea name="description" maxlength="1000" rows="3">${escapeHtml(item?.description||'')}</textarea></label>
-      <label class="order-field">Жергілікті фото жолы (міндетті емес)<input name="image_url" placeholder="/static/images/food/..." value="${escapeHtml(item?.image_url||'')}"></label>
+      <label class="order-field">Жергілікті фото жолы (міндетті емес)<input name="image_url" placeholder="/static/images/food/..." value="${escapeHtml(item?.image_url?.startsWith('/static/')?item.image_url:'')}"></label>
+      <label class="order-field">Құрылғыдан фото таңдау<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG, WebP · 4 МБ дейін</small></label>
       <label class="check-field"><input name="available" type="checkbox" ${item?.available===false?'':'checked'}> Тапсырысқа қолжетімді</label>
       <fieldset id="editPickupLocations"><legend>Алып кету орындары</legend>${adminLocations.map(location=>
         `<label class="check-field"><input type="checkbox" name="pickup" value="${location.id}" ${item?.pickup_location_ids.includes(location.id)?'checked':''}> ${escapeHtml(locationLabel(location))}</label>`).join('')}</fieldset>
@@ -588,9 +631,20 @@ function foodEditor(item){
     const body={name:fields.name.value.trim(),canteen:item?.restaurant.id===restaurant.id?item.canteen:restaurant.name,
       category:fields.category.value.trim(),price:fields.price.value,description:fields.description.value.trim(),
       available:fields.available.checked,pickup_location_ids:locations};
-    if(fields.image_url.value.trim())body.image_url=fields.image_url.value.trim();
-    else if(item)body.image_url='/static/images/food/placeholder.svg';
-    submitAdminForm(form,item?'/food/'+item.id:'/food',item?'PATCH':'POST',body,'Тағам сақталды');
+    let path=item?'/food/'+item.id:'/food', data=body;
+    const photo=fields.photo.files[0];
+    if(photo){
+      if(photo.size>4*1024*1024){$('.form-error',form).textContent='Фотосурет 4 МБ-тан аспауы керек.';return}
+      data=new FormData();
+      data.append('details',JSON.stringify(body));
+      data.append('photo',photo);
+      path+='/with-photo';
+    }else if(fields.image_url.value.trim()){
+      body.image_url=fields.image_url.value.trim();
+    }else if(item?.image_url.startsWith('/static/')){
+      body.image_url='/static/images/food/placeholder.svg';
+    }
+    submitAdminForm(form,path,item?'PATCH':'POST',data,'Тағам сақталды');
   };
 }
 
@@ -601,7 +655,7 @@ async function submitAdminForm(form,path,method,data,success){
   const errorBox=$('.form-error',form);
   errorBox.textContent='Сақталуда…';
   try{
-    await api(path,{method,body:JSON.stringify(data)});
+    await api(path,{method,body:data instanceof FormData?data:JSON.stringify(data)});
     $('#detailDialog').close();
     toast(success);
     await Promise.all([loadFood(true),fetchAdminMenu()]);
@@ -664,7 +718,7 @@ $('#restaurantHoursButton').onclick=()=>{
 document.addEventListener('birge:page',event=>{
   stopOrderPolling();
   if(event.detail==='orders')fetchMyOrders();
-  if(event.detail==='admin')showAdminTab(false);
+  if(event.detail==='admin')showAdminTab('orders');
 });
 document.addEventListener('visibilitychange',()=>{
   stopOrderPolling();

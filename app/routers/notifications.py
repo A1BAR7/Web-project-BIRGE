@@ -40,6 +40,7 @@ class Notice(BaseModel):
     title: str
     message: str
     activity_key: str | None
+    contact_url: str | None
     is_read: bool
     created_at: Annotated[datetime, BeforeValidator(notifications.as_utc)]
 
@@ -105,8 +106,8 @@ def refresh(db: DatabaseSession, user: CurrentUser, background: BackgroundTasks)
     if connection and connection.encrypted_token and connection.academic_synced_at:
         notifications.refresh_due(db, user.id)
         db.commit()
-        if browser_push.settings():
-            background.add_task(browser_push.dispatch, db.get_bind(), user.id, 10)
+    if browser_push.settings():
+        background.add_task(browser_push.dispatch, db.get_bind(), user.id, 10)
     return Response(status_code=204)
 
 

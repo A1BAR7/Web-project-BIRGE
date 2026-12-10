@@ -51,15 +51,24 @@ def previous_state(db, owner):
 class Notice:
     kind: str
     key: str
-    entity_id: int
+    entity_id: int | None
     activity: str
     title: str
     message: str
     reminder_due_at: datetime | None = None
+    contact_url: str | None = None
 
 
 def _date(value):
     return value.astimezone(CAMPUS_ZONE).strftime('%d.%m.%Y %H:%M') if value else 'мерзім алынып тасталды'
+
+
+CAMPUS_TYPES = ('skill_request', 'skill_accepted', 'skill_rejected', 'lost_contact', 'order_status')
+
+
+def notify(db, owner, kind, key, title, message, activity, contact_url=None):
+    _persist(db, owner, [Notice(kind=kind, key=key, entity_id=None, activity=activity,
+                                title=title, message=message, contact_url=contact_url)], now_utc())
 
 
 def _persist(db, owner, notices, now):
@@ -76,7 +85,7 @@ def _persist(db, owner, notices, now):
         created.append(AcademicNotification(
             user_id=owner, dedupe_key=item.key, notification_type=item.kind, title=item.title,
             message=item.message, related_entity_id=item.entity_id, activity_key=item.activity,
-            reminder_due_at=item.reminder_due_at, created_at=now,
+            reminder_due_at=item.reminder_due_at, created_at=now, contact_url=item.contact_url,
         ))
     db.add_all(created)
     if not created:

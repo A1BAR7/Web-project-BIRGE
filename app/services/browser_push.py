@@ -18,7 +18,7 @@ from app.models import (
     AcademicAnnouncement, AcademicAssignment, AcademicEvent, AcademicNotification, MoodleConnection,
     PushDelivery, PushSubscription, User,
 )
-from app.services.notifications import as_utc, now_utc
+from app.services.notifications import CAMPUS_TYPES, as_utc, now_utc
 
 
 MAX_ATTEMPTS = 3
@@ -123,9 +123,13 @@ def send(subscription, notification_id, config):
 
 
 def _wanted(db, notice, now):
-    connection = db.get(MoodleConnection, notice.user_id)
     owner = db.get(User, notice.user_id)
-    if connection is None or not connection.encrypted_token or owner is None or not owner.is_active:
+    if owner is None or not owner.is_active:
+        return False
+    if notice.notification_type in CAMPUS_TYPES:
+        return True
+    connection = db.get(MoodleConnection, notice.user_id)
+    if connection is None or not connection.encrypted_token:
         return False
     due = as_utc(notice.reminder_due_at)
     if due is not None and now >= due:

@@ -208,10 +208,19 @@ async function showSkillDetail(item){
      const button=event.currentTarget;
      const message=await askText('Өтінімге хабарлама жазыңыз','Бірге үйренгім келеді');
      if(message===null)return;
-     await withButton(button,async()=>{await api(path+'/requests',{method:'POST',body:JSON.stringify({message})});toast('Өтінім жіберілді')});
+     const contact=await askSocialContact(true);
+     if(!contact)return;
+     await withButton(button,async()=>{
+       await api(path+'/requests',{method:'POST',body:JSON.stringify({message,contact:contact.platform?contact:null})});
+       toast('Өтінім жіберілді');
+     });
    });
    $$('[data-request-id]', $('#detailContent')).forEach(button=>button.onclick=()=>withButton(button,async()=>{
-     await api(`${path}/requests/${button.dataset.requestId}?decision=${button.value}`,{method:'PATCH'});
+     const contact=button.value==='accepted'?await askSocialContact(true):{};
+     if(!contact)return;
+     await api(`${path}/requests/${button.dataset.requestId}?decision=${button.value}`,{
+       method:'PATCH',body:JSON.stringify(contact.platform?contact:null)
+     });
      await showSkillDetail(item);
      toast(labels[button.value]);
    }));
@@ -319,6 +328,7 @@ async function showLostDetail(id){
   const images=item.images||[];
   openDetail(`<h2 id="detailTitle">${escapeHtml(item.name)}</h2><p>${escapeHtml(item.desc)}</p><p>${icon('map-pin')} ${escapeHtml(item.place)} · ${item.resolved?'Аяқталды':item.status==='lost'?'Жоғалған':'Табылған'}</p><div class="image-gallery">${images.length?images.map(image=>`<div><button type="button" class="gallery-image" data-enlarge="${escapeHtml(image.url)}" aria-label="Фотосуретті үлкейту"><img src="${escapeHtml(assetUrl(image.url))}" alt="${escapeHtml(item.name)}"></button>${canDelete?`<button type="button" class="outline-button" data-delete-image="${escapeHtml(image.id)}">Фотоны өшіру</button>`:''}</div>`).join(''):'<p class="photo-placeholder">Фото жоқ</p>'}</div>
     ${owner?`${item.resolved?'':'<button type="button" class="outline-button" id="editLost">Өңдеу</button><button type="button" class="outline-button" id="resolveLostDetail">Аяқталды деп белгілеу</button>'}${images.length<5?'<div id="detailUploader"></div><button type="button" class="primary-button full" id="saveLostImages">Фотоларды қосу</button>':''}`:''}
+    ${ME&&!owner&&!item.resolved&&item.status==='lost'?'<button type="button" class="primary-button" id="lostContactOwner">Затты таптым</button>':''}
     ${canDelete?'<button type="button" class="outline-button full" id="deleteLostItem">Хабарландыруды өшіру</button>':''}`);
   $$('[data-enlarge]').forEach(button=>button.onclick=()=>{$('#enlargedImage').src=assetUrl(button.dataset.enlarge);$('#enlargedImage').alt=item.name;$('#imageDialog').showModal()});
   if($('#detailUploader')){
@@ -333,6 +343,14 @@ async function showLostDetail(id){
   $('#resolveLostDetail')?.addEventListener('click',async event=>{
     if(!await askConfirm('Зат табылды / қайтарылды деп белгілеу керек пе?', 'Аяқталды деп белгілеу'))return;
     await withButton(event.currentTarget,async()=>{await api(`/lost-items/${id}/resolve`,{method:'POST'});await loadBackend();await showLostDetail(id);toast('Хабарландыру аяқталды')});
+  });
+  $('#lostContactOwner')?.addEventListener('click',async event=>{
+    const button=event.currentTarget, contact=await askSocialContact();
+    if(!contact)return;
+    await withButton(button,async()=>{
+      await api(`/lost-items/${id}/contact`,{method:'POST',body:JSON.stringify(contact)});
+      toast('Байланыс дерегі иесіне жіберілді');
+    });
   });
   bindRecordDelete('#deleteLostItem',`/lost-items/${id}`,'Хабарландыру мен оның фотоларын өшіру керек пе?');
  }catch(error){showError(error)}

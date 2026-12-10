@@ -6,7 +6,8 @@ from sqlalchemy import select
 from app.database import DatabaseSession
 from app.models import Skill, SkillRequest
 from app.dependencies import CurrentUser, get_current_active_user
-from app.schemas import RequestCreate, RequestRead, SkillCreate, SkillRead, SkillUpdate
+from app.schemas import RequestCreate, RequestRead, SkillCreate, SkillRead, SkillUpdate, SocialContact
+from app.services.notifications import notify
 from app.services.core import apply_update, create, get_or_404, list_records, owner_only
 
 router = APIRouter(prefix='/skills', tags=['SkillQos'], dependencies=[Depends(get_current_active_user)])
@@ -64,7 +65,13 @@ def request_skill(skill_id: int, body: RequestCreate, db: DatabaseSession, user:
     )
     if db.scalar(pending) is not None:
         raise HTTPException(409, 'Pending request already exists')
-    return create(db, SkillRequest, body, skill_id=skill_id, applicant_id=user.id)
+    request = SkillRequest(message=body.message, skill_id=skill_id, applicant_id=user.id)
+    db.add(request)
+    db.flush()
+    notify(db, skill.owner_id, 'skill_request', f'skill_request:{request.id}', 'SkillQos · Жаңа өтінім',
+           skill.name, f'skill-{skill.id}', body.contact.url if body.contact else None)
+    db.commit()
+    return request
 
 
 @router.get('/{skill_id}/requests', response_model=list[RequestRead])
@@ -75,13 +82,19 @@ def list_requests(skill_id: int, db: DatabaseSession, user: CurrentUser):
 
 @router.patch('/{skill_id}/requests/{request_id}', response_model=RequestRead)
 def decide_request(skill_id: int, request_id: int, decision: Literal['accepted', 'rejected'],
-                   db: DatabaseSession, user: CurrentUser):
-    owner_only(get_or_404(db, Skill, skill_id, lock=True), user)
+                   db: DatabaseSession, user: CurrentUser, contact: SocialContact | None = None):
+    skill = get_or_404(db, Skill, skill_id, lock=True)
+    owner_only(skill, user)
     request = get_or_404(db, SkillRequest, request_id)
     if request.skill_id != skill_id:
         raise HTTPException(404, 'Request does not belong to skill')
     if request.status != 'pending':
         raise HTTPException(409, 'Request already decided')
     request.status = decision
+    accepted = decision == 'accepted'
+    kind = f'skill_{decision}'
+    title = 'SkillQos · Өтінім қабылданды' if accepted else 'SkillQos · Өтінім қабылданбады'
+    notify(db, request.applicant_id, kind, f'{kind}:{request.id}', title, skill.name,
+           f'skill-{skill.id}', contact.url if accepted and contact else None)
     db.commit()
     return request

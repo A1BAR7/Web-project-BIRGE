@@ -1,9 +1,10 @@
 from decimal import Decimal
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
+from pydantic import ValidationError
 from app.database import DatabaseSession
 from app.dependencies import get_current_admin_user
 from app.food_schemas import FoodCreate, FoodRead, FoodUpdate
-from app.models import FoodItem
+from app.models import FoodItem, FoodPhoto
 from app.services import food
 from app.services.core import get_or_404
 
@@ -24,6 +25,31 @@ admin = [Depends(get_current_admin_user)]
 @router.post('', response_model=FoodRead, status_code=201, dependencies=admin)
 def create_item(body: FoodCreate, db: DatabaseSession):
     return food.create_food(db, body)
+
+
+def photo_details(schema, details):
+    try:
+        return schema.model_validate_json(details)
+    except ValidationError:
+        raise HTTPException(422, 'Invalid food details') from None
+
+
+@router.post('/with-photo', response_model=FoodRead, status_code=201, dependencies=admin)
+def create_with_photo(db: DatabaseSession, details: str = Form(..., max_length=4096),
+                      photo: UploadFile = File(...)):
+    return food.create_food(db, photo_details(FoodCreate, details), food.uploaded_photo(photo))
+
+
+@router.patch('/{food_id}/with-photo', response_model=FoodRead, dependencies=admin)
+def update_with_photo(food_id: int, db: DatabaseSession, details: str = Form(..., max_length=4096),
+                      photo: UploadFile = File(...)):
+    return food.update_food(db, food_id, photo_details(FoodUpdate, details), food.uploaded_photo(photo))
+
+
+@router.get('/{food_id}/photo')
+def get_photo(food_id: int, db: DatabaseSession):
+    photo = get_or_404(db, FoodPhoto, food_id)
+    return Response(photo.data, media_type=photo.content_type, headers={'Cache-Control': 'no-store'})
 
 
 @router.get('/{food_id}', response_model=FoodRead)

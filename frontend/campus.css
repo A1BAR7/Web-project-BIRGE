@@ -206,7 +206,6 @@ body.nav-open { overflow: hidden; }
   .top-actions .campus-profile-link { display: none; }
 }
 @media (max-width: 365px) {
-  .campus-brand-name { display: none; }
   .notification-popover { top: 61px; }
   .campus-pickup button { padding-inline: 8px; font-size: 12px; }
   .campus-shortcuts button { grid-template-columns: auto minmax(0, 1fr); }

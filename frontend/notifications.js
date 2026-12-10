@@ -32,9 +32,12 @@
   function row(item) {
     const key = escape(item.activity_key || '');
     const id = escape(item.id);
+    const contact = /^https:\/\/(?:t\.me|www\.instagram\.com)\/[A-Za-z0-9_.]{1,30}$/.test(item.contact_url || '')
+      ? new URL(item.contact_url) : null;
     return `<li class="notification-item">
       <button type="button" data-notice-open="${id}" data-notice-key="${key}">${escape(item.title)}</button>
       <p>${escape(item.message)}</p>
+      ${contact ? `<a class="notification-contact" href="${escape(contact.href)}" target="_blank" rel="noopener noreferrer">${contact.hostname === 't.me' ? 'Telegram' : 'Instagram'} · @${escape(contact.pathname.slice(1))}</a>` : ''}
       <span class="academic-meta">${escape(dates.format(new Date(item.created_at)))}</span>
       ${item.is_read ? '' : `<span class="academic-tag academic-tag--unread">Оқылмаған</span>
         <button class="text-button notification-read" type="button" data-notice-read="${id}" aria-label="${escape(item.title)} оқылды деп белгілеу">Оқылды деп белгілеу</button>`}
@@ -174,6 +177,16 @@
       if (noticeOpen && noticeKey && /^[an]-\d+$|^quiz-\d+$/.test(noticeKey)) {
         closePopover();
         document.dispatchEvent(new CustomEvent('birge:academic-item', {detail:noticeKey}));
+      } else if (noticeOpen && /^(skill|lost|order)-\d+$/.test(noticeKey || '')) {
+        closePopover();
+        const [service, rawId] = noticeKey.split('-');
+        const recordId = Number(rawId);
+        if (service === 'lost') await showLostDetail(recordId);
+        if (service === 'skill') {
+          try { await showSkillDetail(await api('/skills/' + recordId)); }
+          catch (error) { showError(error); }
+        }
+        if (service === 'order') navigate('orders');
       } else if (successFocus) {
         $(successFocus, inPopover ? preview : historyList)?.focus();
       }

@@ -100,6 +100,26 @@ async function askText(title, value) {
   return result === 'cancel' || result === null ? null : result;
 }
 
+async function askSocialContact(optional = false) {
+  const platform = await presentAction({title:'Байланыс тәсілін таңдаңыз', choices:[
+    {id:'telegram', label:'Telegram'}, {id:'instagram', label:'Instagram'},
+    ...(optional ? [{id:'skip', label:'Байланыс дерегінсіз'}] : []),
+    {id:'cancel', label:'Болдырмау'}
+  ]});
+  if (platform === 'cancel') return null;
+  if (platform === 'skip') return {};
+  const handle = await presentAction({title:platform === 'telegram' ? 'Telegram атыңыз' : 'Instagram атыңыз',
+    field:{label:'Пайдаланушы аты', value:'', minLength:1, maxLength:31},
+    choices:[{id:'cancel', label:'Болдырмау'}, {id:'submit', label:'Жалғастыру', primary:true}]
+  });
+  if (handle === 'cancel') return null;
+  if (!/^@?[a-zA-Z0-9_.]{1,30}$/.test(handle)) {
+    toast('Пайдаланушы атын тексеріңіз');
+    return null;
+  }
+  return {platform, handle};
+}
+
 async function choosePublication() {
   const type = await presentAction({title: 'Қай бөлімге жариялайсыз?', choices: [
     {id: 'lost', label: 'Lost & Found — зат жариялау'},
@@ -110,14 +130,12 @@ async function choosePublication() {
   else if (type === 'confess') { navigate('confess'); $('#confessInput').focus(); }
 }
 
-let campusPickupId;
+let campusPickupId = 'red';
 function renderHomeMenu() {
   const target = $('#heroMenu');
   const filters = $('#campusPickup');
-  const places = [...new Map(homeFoodItems.flatMap(item => item.pickup_locations)
-    .filter(place => place.is_active).map(place => [place.id, place])).values()].sort((a, b) => a.floor - b.floor);
-  if (!places.some(place => place.id === campusPickupId)) campusPickupId = places[0]?.id;
-  const pickupMarkup = places.map(place => `<button type="button" data-campus-pickup="${place.id}" aria-pressed="${place.id === campusPickupId}">${icon('map-pin')}${escapeHtml(place.name)}</button>`).join('');
+  const choices = [['red', 'SDU RedCanteen'], ['maki', 'Maki Maki']];
+  const pickupMarkup = choices.map(([id, label]) => `<button type="button" data-campus-pickup="${id}" aria-pressed="${id === campusPickupId}">${icon(id === 'red' ? 'map-pin' : 'utensils')}${label}</button>`).join('');
   if (filters.dataset.markup !== pickupMarkup) {
     filters.innerHTML = pickupMarkup;
     filters.dataset.markup = pickupMarkup;
@@ -126,8 +144,9 @@ function renderHomeMenu() {
     target.innerHTML = `<p class="campus-empty">${foodLoading ? 'Мәзір жүктелуде…' : foodError ? 'Мәзірді Däm бөлімінде қайта жүктеңіз.' : 'Мәзір әзірге бос.'}</p>`;
     return;
   }
-  const candidates = homeFoodItems.filter(item => !campusPickupId ||
-    item.pickup_locations.some(place => place.is_active && place.id === campusPickupId))
+  const candidates = homeFoodItems.filter(item => campusPickupId === 'maki'
+    ? item.canteen.toLowerCase() === 'maki maki'
+    : item.pickup_locations.some(place => place.is_active && place.floor === 1))
     .sort((a, b) => Number(canOrderFood(b)) - Number(canOrderFood(a)) ||
       Number(b.image_kind !== 'placeholder') - Number(a.image_kind !== 'placeholder') ||
       Number(a.category === 'Combo') - Number(b.category === 'Combo')).slice(0, 3);
@@ -145,7 +164,7 @@ function renderHomeMenu() {
 $('#campusPickup').addEventListener('click', event => {
   const button = event.target.closest('[data-campus-pickup]');
   if (!button) return;
-  campusPickupId = Number(button.dataset.campusPickup);
+  campusPickupId = button.dataset.campusPickup;
   renderHomeMenu();
   $(`[data-campus-pickup="${campusPickupId}"]`, $('#campusPickup'))?.focus({preventScroll:true});
 });

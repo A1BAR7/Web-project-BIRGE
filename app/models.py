@@ -115,7 +115,8 @@ class AcademicNotification(Base):
     )
 
     id: Mapped[int] = mapped_column(IDENTIFIER, primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey('moodle_connections.user_id', ondelete='CASCADE'))
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    contact_url: Mapped[str | None] = mapped_column(String(100))
     dedupe_key: Mapped[str] = mapped_column(String(160))
     notification_type: Mapped[str] = mapped_column(String(32))
     title: Mapped[str] = mapped_column(String(255))
@@ -360,6 +361,14 @@ class StudentProfile(Base):
     instagram: Mapped[str] = mapped_column(String(31))
     student_id: Mapped[str] = mapped_column(String(20))
     outfit: Mapped[dict] = mapped_column(JSON)
+
+
+class FoodPhoto(Base):
+    __tablename__ = 'food_photos'
+
+    food_id: Mapped[int] = mapped_column(ForeignKey('food_items.id', ondelete='CASCADE'), primary_key=True)
+    content_type: Mapped[str] = mapped_column(String(20))
+    data: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 class RevokedToken(Base):

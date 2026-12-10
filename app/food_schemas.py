@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from decimal import Decimal
+import re
 from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
 from app.order_schemas import PickupLocationRead, RestaurantRead
@@ -49,6 +50,13 @@ class FoodRead(FoodCreate):
     image_source: str = ''
     restaurant: RestaurantRead
     pickup_locations: list[PickupLocationRead]
+
+    @field_validator('image_url')
+    @classmethod
+    def local_image(cls, value):
+        if re.fullmatch(r'/food/[1-9]\d*/photo', value):
+            return value
+        return super().local_image(value)
 
     @field_serializer('price', when_used='json')
     def serialize_price(self, value):

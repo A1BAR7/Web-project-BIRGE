@@ -59,7 +59,11 @@ NUMBERS = re.compile(r'\d+(?:[.,:]\d+)*')
 PUBLIC_QUALIFIERS = {
     'ielts': 'IELTS language certificate', 'sitam': 'SITAM school', 'ssbl': 'SSBL school',
     'edu': 'EDU school', 'ент': 'UNT entrance test', 'ұбт': 'UNT entrance test',
-    'tuition': 'tuition fees', 'грант': 'scholarship grants',
+    'tuition': 'tuition fees', 'грант': 'scholarship grants', 'стоимост': 'tuition fees',
+    'мекенжай': 'street address', 'адрес': 'street address', 'address': 'street address',
+    'телефон': 'telephone', 'phone': 'telephone', 'email': 'email address', 'почт': 'email address',
+    'жатақхан': 'student dormitory', 'общежит': 'student dormitory', 'dorm': 'student dormitory',
+    'кітапхан': 'university library', 'библиотек': 'university library', 'library': 'university library',
 }
 
 
@@ -178,6 +182,26 @@ def verified_facts(payload, chunks):
     return facts, sources
 
 
+def public_excerpt(question, selected, language):
+    common = {'sdu', 'сду', 'university', 'университет', 'туралы', 'about', 'what', 'where',
+              'когда', 'какие', 'какой', 'какая', 'қайда', 'қандай', 'қалай', 'бар', 'есть', 'the', 'and'}
+    requested = words(question) - common
+    if not requested:
+        return None
+    for index, chunk in enumerate(selected, 1):
+        for sentence in re.split(r'(?<=[.!?])\s+', chunk.content):
+            sentence = sentence.strip()
+            if 24 <= len(sentence) <= 250 and len(words(sentence) & requested) >= min(2, len(requested)):
+                facts, sources = verified_facts({'facts': [
+                    {'source_id': index, 'text': sentence, 'quote': sentence},
+                ]}, selected)
+                if facts:
+                    intro = {'kk': 'Ресми дереккөзден үзінді', 'ru': 'Выдержка из официального источника',
+                             'en': 'Excerpt from the official source'}[language]
+                    return response(intro + '\n\n' + facts[0], sources)
+    return None
+
+
 def ask(db, owner, message, history, preferred):
     now = datetime.now(timezone.utc)
     language = language_of(message, preferred)
@@ -191,7 +215,7 @@ def ask(db, owner, message, history, preferred):
         if prior:
             question = prior + ' ' + message
             topics = public_topics(prior)
-    private = (ACADEMIC.search(question) and (not topics or OWN.search(question)
+    private = (ACADEMIC.search(question) and (not topics or topics == ('overview',) or OWN.search(question)
                or re.search(r'\bmoodle\b|мудл', question, re.I)))
     if private:
         return personal_answer(db, owner, question, text, now)
@@ -207,13 +231,22 @@ def ask(db, owner, message, history, preferred):
         chunks = load_index()
         if not chunks:
             return response(text['unavailable'], status='unavailable')
-        selected = retrieve(chunks, public_query_vector(topic), question, topics, today)
+        try:
+            vector = public_query_vector(topic)
+        except GeminiUnavailable:
+            vector = None
+        selected = retrieve(chunks, vector, question, topics, today)
         if not selected:
             return response(text['missing'], status='not_found')
+    except IndexUnavailable:
+        return response(text['unavailable'], status='unavailable')
+    try:
         with Gemini() as gemini:
             result = gemini.answer(topic=topic, language=LANGUAGES[language], date=today,
                                    sources=[chunk.for_model(i) for i, chunk in enumerate(selected, 1)])
         facts, sources = verified_facts(result, selected)
-    except (GeminiUnavailable, IndexUnavailable):
-        return response(text['unavailable'], status='unavailable')
-    return response('\n\n'.join(facts), sources) if facts else response(text['missing'], status='not_found')
+    except GeminiUnavailable:
+        return public_excerpt(question, selected, language) or response(text['unavailable'], status='unavailable')
+    if facts:
+        return response('\n\n'.join(facts), sources)
+    return public_excerpt(question, selected, language) or response(text['missing'], status='not_found')

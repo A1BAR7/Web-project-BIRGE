@@ -46,6 +46,26 @@ def upload(item_id, files, headers=None):
     return client.post(f'/lost-items/{item_id}/images', headers=headers or DEFAULT['headers'], files=files)
 
 
+def test_admin_creates_food_with_photo_in_one_request(admin, alice):
+    details = {'name': 'Photo dish', 'description': 'Test dish', 'price': 1500,
+               'category': 'Test category', 'canteen': 'Maki Maki'}
+    path = '/food/with-photo'
+    picture = image()[1]
+    form = {'details': json.dumps(details)}
+    assert client.post(path, headers=alice[0], data=form, files={'photo': picture}).status_code == 403
+    corrupted = ('broken.png', b'invalid image', 'image/png')
+    assert client.post(path, headers=admin[0], data=form, files={'photo': corrupted}).status_code == 422
+    assert not any(item['name'] == details['name'] for item in client.get('/food').json())
+    saved = client.post(path, headers=admin[0], data=form, files={'photo': picture})
+    assert saved.status_code == 201, saved.text
+    item = saved.json()
+    reply = client.get(item['image_url'])
+    assert reply.headers['content-type'] == 'image/png'
+    assert reply.content == picture[1]
+    edited = client.patch(f"/food/{item['id']}", headers=admin[0], json={'name': 'Renamed dish'})
+    assert edited.json()['image_url'] == item['image_url']
+
+
 @pytest.mark.parametrize('fmt', ['PNG', 'JPEG', 'WEBP'])
 def test_valid_image_content_and_generated_names(fmt, upload_dir, alice, bob):
     item_id = announcement(alice[0])

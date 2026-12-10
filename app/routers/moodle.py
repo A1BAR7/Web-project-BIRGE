@@ -158,6 +158,7 @@ def sync(db: DatabaseSession, user: CurrentUser, background: BackgroundTasks):
 def disconnect(db: DatabaseSession, user: CurrentUser):
     connection = db.get(MoodleConnection, user.id)
     if connection is not None:
+        moodle_sync.purge(db, user.id)
         db.delete(connection)
         _commit(db)
     return Response(status_code=204)

@@ -320,5 +320,10 @@ def persist(db, owner, snapshot):
 
 
 def purge(db, owner):
-    for model in (AcademicEvent, AcademicNotification, AcademicCourse):
+    from app.services.notifications import CAMPUS_TYPES
+
+    db.execute(delete(AcademicNotification).where(
+        AcademicNotification.user_id == owner, AcademicNotification.notification_type.not_in(CAMPUS_TYPES),
+    ))
+    for model in (AcademicEvent, AcademicCourse):
         db.execute(delete(model).where(model.user_id == owner))

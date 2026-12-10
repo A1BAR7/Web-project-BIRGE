@@ -132,3 +132,15 @@ def test_missing_evidence_and_index_fail_closed(alice, tmp_path):
     assert write_index(path, [page], IndexGemini()) == 1
     assert write_index(path, [page], object()) == 1  # Reindex unchanged content without an embedding request.
     assert len(load_index()) == 1
+
+
+def test_public_chat_can_quote_relevant_local_evidence_when_gemini_is_unavailable(alice, tmp_path):
+    sentence = 'The university library gives students access to digital books and campus resources.'
+    url = 'https://sdu.edu.kz/en/library/'
+    write_index(tmp_path / 'public.sqlite3', [Page(url, 'SDU library', sentence)], IndexGemini())
+    response = TestClient(app).post('/api/chat', headers=alice[0], json={
+        'message': 'Which digital books does the SDU library provide access to?',
+    }).json()
+    assert response['status'] == 'ok'
+    assert response['answer'] == 'Excerpt from the official source\n\n' + sentence
+    assert response['sources'][0]['url'] == url

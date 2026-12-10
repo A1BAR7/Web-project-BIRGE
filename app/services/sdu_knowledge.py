@@ -17,18 +17,22 @@ ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_HOSTS = {'sdu.edu.kz': 'SDU', 'life.sdu.edu.kz': 'SDU Life'}
 PUBLIC_TOPICS = {
     'admission': ('admission requirements, application, grants, tuition and fees',
-                  'admiss apply applic entrant tuition scholarship fees поступ абитури ент грант оплат құжат қабыл түсу стипенд bursary ielts sat'),
+                  'admiss apply applic entrant tuition scholarship fees поступ абитури ент грант оплат стоимость бағасы құжат қабыл түсу стипенд bursary ielts sat ұбт'),
     'schools': ('schools, faculties, majors and educational programs',
-                'school facul major programs programme sitam ssbl edu факульт школ специаль мамандық мектеп бағдарлам'),
+                'school facul major programs programme sitam ssbl edu факульт школ специаль направл бакалавр магистр мамандық мектеп бағдарлам'),
     'rules': ('academic rules, policies, exams, academic calendar and student services',
               'rule polic regulation academic semester exam refund register кредит ереже емтихан академ правил политик регистр экзамен колледж'),
     'contacts': ('university office contacts, email, phone, map and open hours',
-                 'contact email phone address location where mail телефон контакт почт адрес где байланыс мекенжай қайда'),
+                 'contact email phone address location where mail телефон контакт почт адрес орналас байланыс мекенжай қайда'),
     'events': ('upcoming campus events, schedules, and locations',
                'event activit happening мероприят афиш событ ісшара шара кездесу'),
     'news': ('recently published campus news and events', 'news recent новост жаңалық өткен'),
     'clubs': ('student clubs, organizations and how to join',
               'club society societies organization клуб кружок үйірме ұйым'),
+    'services': ('library, student support, dormitory, campus resources and student life',
+                 'library housing dorm residence hostel dormitory campus support knih кітапхан жатақхан кампус қызмет библиотек общежит поддержк столов dining cafeteria спорт sport'),
+    'overview': ('SDU University campus, location, academic schools and student information',
+                 'sdu сду университет university универ тарих history туралы about'),
 }
 
 
@@ -67,8 +71,9 @@ def words(text):
 
 def public_topics(text):
     query = words(text)
-    return tuple(name for name, (_, vocabulary) in PUBLIC_TOPICS.items()
-                 if any(term.startswith(prefix) for prefix in vocabulary.split() for term in query))
+    matched = tuple(name for name, (_, vocabulary) in PUBLIC_TOPICS.items()
+                    if any(term.startswith(prefix) for prefix in vocabulary.split() for term in query))
+    return tuple(name for name in matched if name != 'overview') or matched
 
 
 @lru_cache(maxsize=2)
@@ -106,7 +111,7 @@ def retrieve(chunks, vector, message, topics, today):
     def rank(chunk):
         title_matches = len(query & words(chunk.title))
         passages = len(query & words(chunk.content))
-        cosine = sum(left * right for left, right in zip(vector, chunk.vector, strict=True))
+        cosine = sum(left * right for left, right in zip(vector, chunk.vector, strict=True)) if vector else 0
         heading = chunk.title + ' ' + unquote(urlsplit(chunk.url).path)
         topical = bool(set(topics) & set(public_topics(heading)))
         return cosine + 0.20 * topical + 0.09 * min(title_matches, 4) + 0.035 * min(passages, 8)

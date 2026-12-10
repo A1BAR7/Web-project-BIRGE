@@ -82,22 +82,21 @@
       }
       renderMascot($('.mascot-stage', face), profile.outfit);
       const codes = $('.student-codes', face);
-      const id = profile.student_id;
-      codes.hidden = !id;
-      if ((codes.dataset.studentId || '') === id) continue;
-      codes.dataset.studentId = id;
-      const barcode = $('.student-barcode', codes);
       const qr = $('.student-qr', codes);
-      if (!id) {
-        barcode.replaceChildren();
-        qr.replaceChildren();
-        continue;
+      const instagram = $('.student-instagram', face);
+      const handle = (profile.instagram || '').replace(/^@/, '');
+      const link = /^[a-zA-Z0-9_.]{1,30}$/.test(handle) ? 'https://www.instagram.com/' + handle + '/' : '';
+      codes.hidden = !link;
+      for (const anchor of [instagram, qr]) {
+        if (link) anchor.href = link;
+        else anchor.removeAttribute('href');
       }
-      JsBarcode(barcode, id, {format: 'CODE128', displayValue: false, margin: 0, marginLeft: 24, marginRight: 24, width: 2, height: 44});
-      barcode.removeAttribute('style');
-      barcode.setAttribute('preserveAspectRatio', 'none');
+      if ((codes.dataset.url || '') === link) continue;
+      codes.dataset.url = link;
+      qr.replaceChildren();
+      if (!link) continue;
       const code = qrcode(0, 'M');
-      code.addData(id, 'Numeric');
+      code.addData(link);
       code.make();
       qr.innerHTML = code.createSvgTag({cellSize: 4, margin: 16, scalable: true});
       $('svg', qr).setAttribute('aria-hidden', 'true');

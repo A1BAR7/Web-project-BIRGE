@@ -136,5 +136,18 @@ def update_status(db, order, status, *, admin=False):
     if not allowed:
         raise HTTPException(409, 'This status change is not allowed')
     order.status = status
+    if admin:
+        from app.services.notifications import notify
+
+        labels = {
+            'confirmed': 'Тапсырыс расталды',
+            'preparing': 'Тапсырыс дайындалып жатыр',
+            'ready_for_pickup': 'Тапсырысты алып кетуге болады',
+            'out_for_delivery': 'Тапсырыс жеткізіліп жатыр',
+            'completed': 'Тапсырыс аяқталды',
+            'cancelled': 'Тапсырыс тоқтатылды',
+        }
+        notify(db, order.user_id, 'order_status', f'order_status:{order.id}:{status}',
+               f'Däm · {labels[status]}', f'Тапсырыс {order.order_number}', f'order-{order.id}')
     db.commit()
     return order

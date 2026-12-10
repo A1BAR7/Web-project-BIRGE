@@ -30,7 +30,7 @@ def test_upgrade_from_production_preserves_owners_and_uploads(database_engine):
         )
         assert db.execute(text('SELECT post_id, user_id FROM confession_likes')).all() == [(1, 1)]
         assert db.execute(text('SELECT count(*) FROM food_items')).scalar_one() == 10
-        assert db.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0013'
+        assert db.execute(text('SELECT version_num FROM alembic_version')).scalar_one() == '0014'
     with database_engine.connect() as db:
         with pytest.raises(IntegrityError):
             db.execute(text("""INSERT INTO confessions (id, text, author_id)

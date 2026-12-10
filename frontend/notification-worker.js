@@ -7,7 +7,7 @@ self.addEventListener('push', event => {
     // Use the same generic message for an older or empty push payload.
   }
   event.waitUntil(self.registration.showNotification('BIRGE', {
-    body:'Оқу бөлімінде жаңа хабарлама бар.',
+    body:'BIRGE-де жаңа хабарлама бар.',
     icon:'/static/images/logo.jpg',
     tag,
   }));
